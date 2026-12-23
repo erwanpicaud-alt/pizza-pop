@@ -34,6 +34,13 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 .lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;width:100%;max-width:23em;max-height:21em;overflow-y:auto;touch-action:pan-y;padding:.2em}
 .lvgrid button{font:inherit;font-weight:900;font-size:1.1em;border:0;border-radius:.8em;padding:.55em 0;background:linear-gradient(#ffd37a,#ff9d3a);color:#7a2d12;box-shadow:0 .12em 0 #a8541a;cursor:pointer}
 .lvgrid button:active{transform:translateY(.1em)}
+.glist{width:100%;max-width:25em;max-height:62%;overflow-y:auto;touch-action:pan-y;text-align:left;padding:0 .3em;display:flex;flex-direction:column;gap:.35em}
+.glist h3{margin:.5em 0 .1em;font-size:.95em;color:#ffd45e;letter-spacing:.03em}
+.grow{display:flex;align-items:center;gap:.7em;background:rgba(255,255,255,.1);border-radius:.8em;padding:.35em .6em;font-size:.8em}
+.grow canvas{width:3.6em;height:3.6em;flex:none}
+.grow b{display:block;font-size:1.05em;color:#fff2dc}
+.grow span{display:block;opacity:.9;line-height:1.2;color:#ffe9cf;font-size:.92em}
+.grow.lock{opacity:.5}
 .cell.lock{opacity:.55}
 .cell .dsc{font-size:.72em;opacity:.8;line-height:1.1;max-width:7em}
 #mute{position:absolute;top:3.3%;right:3%;width:2.3em;height:2.3em;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -78,8 +85,8 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 
   <div class="ov" id="ov-guide">
     <h2>Les ingrédients</h2>
-    <p style="font-size:.85em">Fusionne deux ingrédients identiques pour obtenir le suivant.</p>
-    <div class="grid" id="guide-grid"></div>
+    <p style="font-size:.85em">Fais se toucher deux ingrédients identiques: ils fusionnent en celui d'après.</p>
+    <div class="glist" id="guide-grid"></div>
     <button class="big" id="btn-guide-close">Fermer</button>
   </div>
 
@@ -805,17 +812,27 @@ let guideReturn = null;
 function openGuide() {
   guideReturn = document.querySelector(".ov.show") ? document.querySelector(".ov.show").id : null;
   const grid = document.getElementById("guide-grid"); grid.innerHTML = "";
-  TIERS.forEach((tr, i) => {
-    const cell = document.createElement("div"), ok = G.discovered.has(i); cell.className = "cell" + (ok ? "" : " lock");
-    const cn = document.createElement("canvas"); cn.width = cn.height = 160; const g = cn.getContext("2d");
-    g.translate(80, 86); const k = 52 / tr.r; g.scale(k, k);
-    if (!ok) g.filter = "grayscale(1) brightness(.6)";
-    drawBall(g, i, tr.r, CALM, 0);
-    const nm = document.createElement("div"); nm.textContent = ok ? tr.n : "???";
-    cell.appendChild(cn); cell.appendChild(nm);
-    if (tr.d) { const dd = document.createElement("div"); dd.className = "dsc"; dd.textContent = ok ? tr.d : "pièce spéciale"; cell.appendChild(dd); }
-    grid.appendChild(cell);
-  });
+  const role = i => {
+    if (i < TOP - 1) return "2 × " + TIERS[i].n + " → " + TIERS[i + 1].n + ". Rapporte " + TIERS[i + 1].pts + " points.";
+    if (i === TOP - 1) return "2 × Pizza → la Pizza royale, le sommet! Rapporte " + TIERS[TOP].pts + " points.";
+    if (i === TOP) return "Le sommet du jeu! Fusionne-la pour une cuisson parfaite: +1000 points et elle disparaît.";
+    return TIERS[i].d;
+  };
+  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "La pizza! Elle est grosse, ne la laisse pas encombrer le plat." };
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
+  for (const [title, ids] of sections) {
+    const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
+    for (const i of ids) {
+      const tr = TIERS[i], ok = G.discovered.has(i), row = document.createElement("div"); row.className = "grow" + (ok ? "" : " lock");
+      const cn = document.createElement("canvas"); cn.width = cn.height = 120; const g = cn.getContext("2d");
+      g.translate(60, 64); const k = 44 / tr.r; g.scale(k, k);
+      if (!ok) g.filter = "grayscale(1) brightness(.6)";
+      drawBall(g, i, tr.r, CALM, 0);
+      const tx = document.createElement("div"), nm = document.createElement("b"), ds = document.createElement("span");
+      nm.textContent = ok ? tr.n : "???"; ds.textContent = ok ? (FULL[i] || role(i)) : (i > TOP ? (isObst(i) ? "Obstacle: tu le découvriras en jouant" : "Pièce spéciale: à découvrir") : "Pas encore découvert: fusionne pour le voir");
+      tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
+    }
+  }
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1242,9 +1259,9 @@ const SPEC_DRAW = [
 ];
 
 const SPEC_INFO = [
-  { n: "Piment explosif", r: 27, pts: 0, col: "#ff6a3a", d: "Explose au contact et souffle les voisins" },
-  { n: "Ail magique", r: 27, pts: 0, col: "#e6d8f2", d: "Efface tous les ingrédients du même type" },
-  { n: "Basilic doré", r: 27, pts: 0, col: "#ffd23a", d: "Joker: fait évoluer n'importe quel ingrédient" }
+  { n: "Piment explosif", r: 27, pts: 0, col: "#ff6a3a", d: "Explose au contact: détruit les petits ingrédients autour de lui et repousse les gros. Ton sauveur quand le plat est presque plein!" },
+  { n: "Ail magique", r: 27, pts: 0, col: "#e6d8f2", d: "Pose-le sur un ingrédient: tous ceux du même type disparaissent (points ×1,5). Il efface aussi les obstacles." },
+  { n: "Basilic doré", r: 27, pts: 0, col: "#ffd23a", d: "Joker: touche n'importe quel ingrédient et le fait évoluer d'un cran." }
 ];
 SPEC_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SPEC_DRAW[i]); });
 const SPEC_LV = { 10: 2, 12: 3, 11: 4 };   // niveau de deblocage: piment, joker, ail
@@ -1256,7 +1273,7 @@ function specGlow(c, r, t) {
 }
 function announce(t, kind) {
   if (G.discovered.has(t)) return; G.discovered.add(t); saveProgress();
-  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, TIERS[t].d, "#fff", 15);
+  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Explose et souffle les voisins", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne avec rien: ail ou piment pour l'ôter", 14: "Ne fusionne avec rien: ail ou piment pour l'ôter", 15: "Points ×2 pendant 12 secondes" })[t] || "", "#fff", 15);
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
 function randPiece(prev) {
@@ -1401,9 +1418,9 @@ const NEW_DRAW = [
   }
 ];
 const NEW_INFO = [
-  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Ne fusionne avec rien: il encombre!" },
-  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Ne fusionne pas non plus" },
-  { n: "Parmesan doré", r: 27, pts: 0, col: "#ffd75a", d: "Points ×2 pendant 12 secondes" }
+  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Obstacle: il ne fusionne avec rien et prend de la place. Chasse-le avec l'ail ou le piment." },
+  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Obstacle: petit mais têtu, il ne fusionne pas. L'ail ou le piment l'éliminent." },
+  { n: "Parmesan doré", r: 27, pts: 0, col: "#ffd75a", d: "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin)." }
 ];
 NEW_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(NEW_DRAW[i]); });
 const isSpec = t => t === 10 || t === 11 || t === 12 || t === 15;
