@@ -1009,7 +1009,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 19";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 20";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1719,7 +1719,7 @@ const isChain = t => t <= 9 || t >= 16;
 const nextOf = t => t === 9 ? 16 : t === 22 ? 8 : t === 20 || t === 21 ? 22 : t + 1;
 const isBoss = l => l % 5 === 0;
 for (let i = 0; i < 16; i++) TIERS[i].r = Math.round(TIERS[i].r * 1.08 * 10) / 10;   // pieces un peu plus grosses (tablettes)
-TIERS[8].r = 48; TIERS[9].r = 54;   // la pizza et la royale restent plus petites pour que les geantes tiennent dans le plat
+[14, 17.5, 21.5, 25.9, 30, 34, 38, 42, 48, 54].forEach((r, i) => { TIERS[i].r = r; });   // chaque ingredient visiblement plus gros que le precedent   // la pizza et la royale restent plus petites pour que les geantes tiennent dans le plat
 NOTES.push(1397, 1480, 1568, 1760, 1976, 2093, 2349, 2637, 2794, 3136);
 /* ---------- parts de pizza: 3 tailles qui fusionnent jusqu'a la pizza ---------- */
 function cuteSlice(c, r, wide, half) {
