@@ -113,7 +113,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 const W = 440, H = 760;
 const TRAY_TOP = 195, FLOOR = 690, SPAWN_Y = 140;
 let DANGER = 215;
-const dangerFor = l => Math.min(305, 215 + 30 * (l - 1));   // la ligne ne descend plus apres le niveau 4
+const dangerFor = l => Math.min(250, 215 + 10 * (l - 1));   // ligne limite haute, elle bouge a peine
 const TAU = Math.PI * 2;
 
 const TIERS = [
