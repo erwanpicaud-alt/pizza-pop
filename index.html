@@ -1321,6 +1321,11 @@ function randPiece(prev) {
   if (G.level >= SPEC_LV[10] && prev <= ROYAL && (prox > .35 || G.danger > 0) && G.sincePim >= 8 && !G.balls.some(b => b.tier === 10) && G.heldTier !== 10 && Math.random() < .5) {
     G.sincePim = 0; announce(10, "spec"); return 10;
   }
+  // plat encombre d'obstacles: l'ail (qui les efface) arrive plus volontiers
+  G.sinceAil = (G.sinceAil || 0) + 1;
+  if (G.level >= SPEC_LV[11] && prev <= ROYAL && G.sinceAil >= 6 && G.balls.filter(b => isObst(b.tier)).length >= 2 && !G.balls.some(b => b.tier === 11) && G.heldTier !== 11 && Math.random() < .5) {
+    G.sinceAil = 0; G.sinceSp = 0; announce(11, "spec"); return 11;
+  }
   const un = [12, 11, 15].filter(t => G.level >= SPEC_LV[t]);
   G.sinceSp = (G.sinceSp || 0) + 1;
   if (un.length && prev <= ROYAL && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
