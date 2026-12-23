@@ -25,6 +25,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .emoji{font-size:3.4em;line-height:1;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-.15em) rotate(4deg)}}
 button.big{font:inherit;font-weight:900;letter-spacing:.03em;font-size:1.5em;padding:.5em 1.5em;border:0;border-radius:2em;background:linear-gradient(#ff8a55,#e8452b);color:#fff;box-shadow:0 .2em 0 #a82a16,0 .4em .6em rgba(0,0,0,.35);cursor:pointer;margin-top:.4em}
+button.big.sec{font-size:1em;background:rgba(255,255,255,.16);box-shadow:none;color:#ffe9cf;margin-top:0}
 button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 #guide-btn{position:absolute;top:3.3%;right:calc(3% + 2.6em);width:2.3em;height:2.3em;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em .3em;width:100%;max-width:26em}
@@ -59,6 +60,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
       <div><b>⚠️</b>Ne laisse pas le plat déborder</div>
     </div>
     <p style="font-size:.78em;opacity:.8">Clavier: ← → et espace · 📖 les ingrédients · 🔊 musique et sons</p>
+    <button class="big" id="btn-resume" style="display:none">Reprendre</button>
     <button class="big" id="btn-play">Jouer</button>
   </div>
 
@@ -82,6 +84,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
     <div class="big-score" id="go-score">0</div>
     <p id="go-best"></p>
     <button class="big" id="btn-retry">Rejouer</button>
+    <button class="big sec" id="btn-restart0" style="display:none">Tout recommencer à zéro</button>
   </div>
 </div>
 
@@ -91,7 +94,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 const W = 440, H = 760;
 const TRAY_TOP = 195, FLOOR = 690, SPAWN_Y = 140;
 let DANGER = 215;
-const dangerFor = l => Math.min(450, 215 + 30 * (l - 1));
+const dangerFor = l => Math.min(470, 215 + 40 * (l - 1));
 const TAU = Math.PI * 2;
 
 const TIERS = [
@@ -112,8 +115,8 @@ const goalFor = l => l <= 5 ? GOALS[l - 1] : Math.round(35000 * Math.pow(1.45, l
 const trayWidth = l => Math.max(330, 380 - 10 * (l - 1));
 const maxSpawn = l => [3, 3, 4, 4, 4][Math.min(l - 1, 4)];
 const flatten = l => Math.min(.85, .1 + (l - 1) * .15);
-let RAINK = .7;
-const rainEvery = l => RAINK * (l < 2 ? 16 : Math.max(1.7, 10 - 1.6 * (l - 2)));
+let RAINK = 1;
+const rainEvery = l => l < 4 ? 1e9 : RAINK * Math.max(7, 20 - 2.2 * (l - 4));
 const PRAISE = ["Miam!", "Délicieux!", "Bellissimo!", "Magnifique!", "Buonissimo!"];
 
 /* ============================ ETAT ============================ */
@@ -686,7 +689,7 @@ function finishMerge(a, b) {
   nb.sc = .55; nb.p = -.12; nb.happy = 1.3; G.balls.push(nb);
   let combo = 1;
   if (playing) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; combo = G.combo; }
-  const isNew = !G.discovered.has(t); G.discovered.add(t);
+  const isNew = !G.discovered.has(t); G.discovered.add(t); if (isNew) saveProgress();
   burst(x, y, col, 12 + t * 3, 170 + t * 20); burst(x, y, "#fff", 6 + t, 140 + t * 15, "star");
   G.rings.push({ x, y, r0: nb.r * .6, r1: nb.r * 1.9 + 10, life: .38, max: .38, col, w: 5 });
   G.rings.push({ x, y, r0: nb.r * .3, r1: nb.r * 1.2, life: .2, max: .2, col: "#fff", w: 3, flash: true });
@@ -719,9 +722,16 @@ function cook(x, y) {
 function setLevelGeometry() { const cw = trayWidth(G.level); L = (W - cw) / 2; R = L + cw; DANGER = dangerFor(G.level); }
 function newPieces() { G.heldTier = randTier(); G.sinceSp = 0; G.nextTier = randPiece(G.heldTier); G.cool = 0; }
 function show(id) { for (const o of document.querySelectorAll(".ov")) o.classList.toggle("show", o.id === id); }
-function startGame() {
-  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.score = 0; G.disp = 0; G.level = 1; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
-  G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
+let savedLevel = 1, savedDisc = [];
+try { savedLevel = Math.max(1, +localStorage.getItem("pizzapop_level") || 1); savedDisc = JSON.parse(localStorage.getItem("pizzapop_disc") || "[]"); } catch (e) {}
+function saveProgress() {
+  try { savedLevel = Math.max(savedLevel, G.level); localStorage.setItem("pizzapop_level", savedLevel); localStorage.setItem("pizzapop_disc", JSON.stringify([...G.discovered])); } catch (e) {}
+}
+function startGame(from) {
+  from = typeof from === "number" ? from : 1;
+  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
+  G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
+  if (from > 1) { G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
 }
 function clampX(x, r) { return Math.max(L + r + 2, Math.min(R - r - 2, x)); }
 function drop() {
@@ -741,14 +751,17 @@ function levelComplete() {
 function nextLevel() {
   for (const b of G.balls) burst(b.x, b.y, TIERS[b.tier].col, 6, 200);
   G.bgPrev = (G.level - 1) % BGS.length; G.bgFade = 1; G.rainT = 0;
-  G.balls = []; G.level++; G.combo = 0; G.danger = 0; setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
+  G.balls = []; G.level++; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
   const nm = BGS[(G.level - 1) % BGS.length].name;
   G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 });
   G.texts.push({ x: W / 2, y: 372, txt: nm, col: "#ffd45e", size: 24, life: 2.4, age: 0 });
 }
 function gameOver() {
   G.state = "over"; sfx.lose(); musicStop();
-  if (G.score > G.best) { G.best = G.score; try { localStorage.setItem("pizzapop_best", G.best); } catch (e) {} }
+  saveProgress(); const earned = G.score - (G.base || 0);
+  if (earned > G.best) { G.best = earned; try { localStorage.setItem("pizzapop_best", G.best); } catch (e) {} }
+  const rb = document.getElementById("btn-retry"), r0 = document.getElementById("btn-restart0");
+  rb.textContent = G.level > 1 ? "Rejouer le niveau " + G.level : "Rejouer"; r0.style.display = G.level > 1 ? "" : "none";
   document.getElementById("go-score").textContent = G.score + " pts";
   document.getElementById("go-best").textContent = "Niveau " + G.level + " · Meilleur score: " + G.best;
   setTimeout(() => { if (G.state === "over") show("ov-over"); }, 600);
@@ -773,8 +786,11 @@ function openGuide() {
 function closeGuide() { G.paused = false; show(guideReturn); }
 document.getElementById("guide-btn").onclick = () => { audio(); openGuide(); };
 document.getElementById("btn-guide-close").onclick = closeGuide;
-document.getElementById("btn-play").onclick = startGame;
-document.getElementById("btn-retry").onclick = startGame;
+document.getElementById("btn-play").onclick = () => startGame(1);
+document.getElementById("btn-resume").onclick = () => startGame(savedLevel);
+document.getElementById("btn-retry").onclick = () => startGame(G.level);
+document.getElementById("btn-restart0").onclick = () => startGame(1);
+if (savedLevel > 1) { const rs = document.getElementById("btn-resume"); rs.style.display = ""; rs.textContent = "Reprendre au niveau " + savedLevel; const pl = document.getElementById("btn-play"); pl.textContent = "Nouvelle partie"; pl.classList.add("sec"); }
 document.getElementById("btn-next").onclick = nextLevel;
 
 /* ============================ ENTREES ============================ */
@@ -801,7 +817,7 @@ function update(dt) {
     G.rainT = (G.rainT || 0) + dt;
     if (G.rainT >= rainEvery(G.level)) {
       G.rainT = 0; const rt = randTier(), rr = TIERS[rt].r, b = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); b.vy = 500; G.balls.push(b);
-      G.texts.push({ x: b.x, y: SPAWN_Y + 30, txt: "Oups!", col: "#ffd45e", size: 18, life: 1, age: 0 });
+      G.texts.push({ x: b.x, y: SPAWN_Y + 30, txt: "Surprise!", col: "#ffd45e", size: 18, life: 1, age: 0 });
     }
   }
   const kd = (KEYS.right ? 1 : 0) - (KEYS.left ? 1 : 0);
@@ -894,21 +910,14 @@ function render() {
   const fg = c.createLinearGradient(0, FLOOR - 30, 0, FLOOR); fg.addColorStop(0, "rgba(90,40,10,0)"); fg.addColorStop(1, "rgba(90,40,10,.22)");
   c.fillStyle = fg; c.fillRect(L, FLOOR - 30, R - L, 30);
 
-  // ligne de limite: toujours visible au niveau 1, ensuite seulement quand la pile s'en approche
-  const prox = G.level === 1 ? 1 : Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130)), la = Math.max(prox, G.danger > 0 ? 1 : 0);
+  // ligne de limite: visible seulement quand la pile s'en approche
+  const prox = Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130)), la = Math.max(prox, G.danger > 0 ? 1 : 0);
   if (la > .02 && G.state !== "menu") {
     const dz = G.danger > 0 ? (.5 + .5 * Math.sin(G.time * 14)) : 0;
     c.save(); c.globalAlpha = la; c.setLineDash([10, 8]); c.lineWidth = 3;
     c.strokeStyle = G.danger > 0 ? "rgba(255," + (60 + 100 * (1 - dz)) + ",50," + (.7 + .3 * dz) + ")" : "rgba(220,60,40,.5)";
     c.beginPath(); c.moveTo(L, DANGER); c.lineTo(R, DANGER); c.stroke(); c.setLineDash([]);
-    if (G.level === 1) textO(c, "limite", R - 34, DANGER - 10, 12, "#ffb3a0");
     c.restore();
-  }
-  // visee (niveau 1 seulement)
-  if (G.state === "playing" && G.level === 1) {
-    const tr = TIERS[G.heldTier].r, hx = clampX(G.x, tr);
-    c.save(); c.setLineDash([6, 9]); c.lineWidth = 2.5; c.strokeStyle = "rgba(120,60,20,.45)";
-    c.beginPath(); c.moveTo(hx, SPAWN_Y + tr); c.lineTo(hx, FLOOR); c.stroke(); c.restore();
   }
   // balles
   for (const b of G.balls) { c.fillStyle = "rgba(80,35,10,.2)"; c.beginPath(); c.arc(b.x + 2, b.y + 5, b.r * .97 * b.sc, 0, TAU); c.fill(); }
@@ -1201,7 +1210,7 @@ function randPiece(prev) {
   if (un.length && prev <= TOP && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
     const t = un[(Math.random() * un.length) | 0]; G.sinceSp = 0;
     if (!G.discovered.has(t)) {
-      G.discovered.add(t); floatText(W / 2, 168, "Pièce spéciale: " + TIERS[t].n + "!", "#ffe27a", 24); floatText(W / 2, 196, TIERS[t].d, "#fff", 15); burst(W / 2, 168, "#ffe27a", 16, 200, "star"); sfx.discover();
+      G.discovered.add(t); saveProgress(); floatText(W / 2, 168, "Pièce spéciale: " + TIERS[t].n + "!", "#ffe27a", 24); floatText(W / 2, 196, TIERS[t].d, "#fff", 15); burst(W / 2, 168, "#ffe27a", 16, 200, "star"); sfx.discover();
     }
     return t;
   }
