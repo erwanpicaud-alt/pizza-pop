@@ -742,17 +742,36 @@ try { savedLevel = Math.max(1, +localStorage.getItem("pizzapop_level") || 1); sa
 function saveProgress() {
   try { savedLevel = Math.max(savedLevel, G.level); localStorage.setItem("pizzapop_level", savedLevel); localStorage.setItem("pizzapop_disc", JSON.stringify([...G.discovered])); } catch (e) {}
 }
-function startGame(from) {
-  from = typeof from === "number" ? from : 1;
+let savedRun = null;
+try { const r = JSON.parse(localStorage.getItem("pizzapop_run") || "null"); if (r && r.v === 1 && r.level >= 1 && Array.isArray(r.balls)) savedRun = r; } catch (e) {}
+function saveRun() {
+  try {
+    if (G.state !== "playing") return;
+    const run = { v: 1, level: G.level, score: Math.round(G.score), base: G.base || 0, multT: Math.max(0, G.multT || 0), held: G.heldTier, next: G.nextTier,
+      balls: G.balls.filter(b => !b.dead && !b.mg).map(b => [b.tier, Math.round(b.x), Math.round(b.y)]) };
+    localStorage.setItem("pizzapop_run", JSON.stringify(run)); savedRun = run;
+  } catch (e) {}
+}
+function clearRun() { savedRun = null; try { localStorage.removeItem("pizzapop_run"); } catch (e) {} }
+let runTimer = 0;
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveRun(); });
+addEventListener("pagehide", saveRun);
+function startGame(from, run) {
+  from = typeof from === "number" ? from : 1; run = run && run.balls ? run : null; if (run) from = run.level;
   audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
   G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
-  if (from > 1) { G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
+  if (run) {
+    G.score = G.disp = run.score; G.base = run.base || 0; G.multT = run.multT || 0;
+    if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next;
+    for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
+    G.texts.push({ x: W / 2, y: 330, txt: "On reprend!", col: "#fff", size: 34, life: 2, age: 0 });
+  } else if (from > 1) { G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
 }
 function clampX(x, r) { return Math.max(L + r + 2, Math.min(R - r - 2, x)); }
 function drop() {
   if (G.state !== "playing" || G.cool > 0) return;
   const b = makeBall(G.heldTier, clampX(G.x, TIERS[G.heldTier].r), SPAWN_Y); b.vy = 800;
-  G.balls.push(b); sfx.drop(G.heldTier); G.heldTier = G.nextTier; G.nextTier = randPiece(G.heldTier); G.cool = COOL; G.pulse = .35;
+  G.balls.push(b); sfx.drop(G.heldTier); G.heldTier = G.nextTier; G.nextTier = randPiece(G.heldTier); G.cool = COOL; G.pulse = .35; runTimer = 1;
 }
 function levelComplete() {
   G.state = "levelup"; sfx.win(); confetti(90);
@@ -767,14 +786,14 @@ function levelComplete() {
 function nextLevel() {
   for (const b of G.balls) burst(b.x, b.y, TIERS[b.tier].col, 6, 200);
   G.bgPrev = (G.level - 1) % BGS.length; G.bgFade = 1; G.rainT = 0;
-  G.balls = []; G.level++; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
+  G.balls = []; G.level++; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); newPieces(); G.state = "playing"; show(null); G.base = G.base || 0; saveRun();
   const nm = BGS[(G.level - 1) % BGS.length].name;
   G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 });
   G.texts.push({ x: W / 2, y: 372, txt: nm, col: "#ffd45e", size: 24, life: 2.4, age: 0 });
 }
 function gameOver() {
   G.state = "over"; sfx.lose(); musicStop();
-  saveProgress(); const earned = G.score - (G.base || 0);
+  clearRun(); saveProgress(); const earned = G.score - (G.base || 0);
   if (earned > G.best) { G.best = earned; try { localStorage.setItem("pizzapop_best", G.best); } catch (e) {} }
   const rb = document.getElementById("btn-retry"), r0 = document.getElementById("btn-restart0");
   rb.textContent = G.level > 1 ? "Rejouer le niveau " + G.level : "Rejouer"; r0.style.display = G.level > 1 ? "" : "none";
@@ -803,7 +822,7 @@ function closeGuide() { G.paused = false; show(guideReturn); }
 document.getElementById("guide-btn").onclick = () => { audio(); openGuide(); };
 document.getElementById("btn-guide-close").onclick = closeGuide;
 document.getElementById("btn-play").onclick = () => startGame(1);
-document.getElementById("btn-resume").onclick = () => startGame(savedLevel);
+document.getElementById("btn-resume").onclick = () => savedRun ? startGame(savedRun.level, savedRun) : startGame(savedLevel);
 document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
@@ -818,7 +837,7 @@ document.getElementById("btn-levels").onclick = () => {
 };
 document.getElementById("btn-lv-close").onclick = () => show("ov-menu");
 refreshMenu();
-if (savedLevel > 1) { const rs = document.getElementById("btn-resume"); rs.style.display = ""; rs.textContent = "Reprendre au niveau " + savedLevel; const pl = document.getElementById("btn-play"); pl.textContent = "Nouvelle partie"; pl.classList.add("sec"); }
+if (savedRun || savedLevel > 1) { const rs = document.getElementById("btn-resume"); rs.style.display = ""; rs.textContent = savedRun ? "Continuer la partie · niveau " + savedRun.level : "Reprendre au niveau " + savedLevel; const pl = document.getElementById("btn-play"); pl.textContent = "Nouvelle partie"; pl.classList.add("sec"); }
 document.getElementById("btn-next").onclick = nextLevel;
 
 /* ============================ ENTREES ============================ */
@@ -843,6 +862,7 @@ function update(dt) {
   G.time += dt; if (G.paused) return;
   if (G.state === "playing") {
     if (G.multT > 0) G.multT -= dt;
+    runTimer += dt; if (runTimer > 1.5) { runTimer = 0; saveRun(); }
     G.rainT = (G.rainT || 0) + dt;
     if (G.rainT >= rainEvery(G.level)) {
       G.rainT = 0; const rt = randTier(), rr = TIERS[rt].r, b = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); b.vy = 500; G.balls.push(b);
