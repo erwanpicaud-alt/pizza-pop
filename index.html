@@ -129,11 +129,11 @@ const TIERS = [
   { n: "Pizza royale", r: 57, pts: 400, col: "#ffd700" }
 ];
 const TOP = TIERS.length - 1;
-const GOALS = [3000, 7500, 14000, 23000, 35000];
-const goalFor = l => l <= 5 ? GOALS[l - 1] : 35000 + 12000 * (l - 5) + 1100 * (l - 5) * (l - 4);
+const GOALS = [3000, 7500, 20000, 32000, 48000];
+const goalFor = l => l <= 5 ? GOALS[l - 1] : 48000 + 15000 * (l - 5) + 1500 * (l - 5) * (l - 4);
 const trayWidth = l => Math.max(335, 380 - 9 * (l - 1));
 const maxSpawn = l => [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
-const flatten = l => Math.min(.85, .1 + (l - 1) * .15);
+const flatten = l => l < 3 ? .1 + (l - 1) * .15 : Math.min(.85, .55 + (l - 3) * .1);
 let RAINK = 1;
 const rainEvery = l => l < 4 ? 1e9 : RAINK * Math.max(5, 20 - 2.2 * (l - 4));
 const PRAISE = ["Miam!", "Délicieux!", "Bellissimo!", "Magnifique!", "Buonissimo!"];
@@ -737,7 +737,7 @@ function cook(x, y) {
   burst(x, y, "#ffd700", 50, 420, "star"); burst(x, y, "#fff", 24, 300, "star");
   G.rings.push({ x, y, r0: 20, r1: 220, life: .6, max: .6, col: "#ffd700", w: 8 });
   G.shake = 14; sfx.cook(); haptic([20, 40, 30]);
-  if (G.state === "playing") { addScore(1000); G.spulse = .5; floatText(x, y - 20, "Cuisson parfaite! +1000", "#ffd45e", 26); }
+  if (G.state === "playing") { addScore(1000); G.spulse = .5; floatText(x, y - 20, "Pizza royale! +1000", "#ffd45e", 28); G.score = Math.max(G.score, goalFor(G.level)); }
 }
 
 /* ============================ JEU ============================ */
@@ -815,7 +815,7 @@ function openGuide() {
   const role = i => {
     if (i < TOP - 1) return "2 × " + TIERS[i].n + " → " + TIERS[i + 1].n + ". Rapporte " + TIERS[i + 1].pts + " points.";
     if (i === TOP - 1) return "2 × Pizza → la Pizza royale, le sommet! Rapporte " + TIERS[TOP].pts + " points.";
-    if (i === TOP) return "Le sommet du jeu! Fusionne-la pour une cuisson parfaite: +1000 points et elle disparaît.";
+    if (i === TOP) return "Le sommet du jeu! Dès qu'elle apparaît: +1000 points et le niveau est réussi tout de suite!";
     return TIERS[i].d;
   };
   const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "La pizza! Elle est grosse, ne la laisse pas encombrer le plat." };
