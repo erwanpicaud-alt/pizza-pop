@@ -135,7 +135,7 @@ const trayWidth = l => Math.max(335, 380 - 9 * (l - 1)) - (l % 5 === 0 ? 24 : 0)
 const maxSpawn = l => l >= 16 ? 6 : [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
 const flatten = l => l < 3 ? .1 + (l - 1) * .15 : Math.min(.85, .55 + (l - 3) * .1);
 let RAINK = 1;
-const rainEvery = l => l < 4 ? 1e9 : RAINK * Math.max(5, 20 - 2.2 * (l - 4));
+const rainEvery = l => l < 4 ? 1e9 : 60;   // un petit cadeau (petite piece) par minute, plus de pluie de pieces
 const PRAISE = ["Miam!", "Délicieux!", "Bellissimo!", "Magnifique!", "Buonissimo!"];
 
 /* ============================ ETAT ============================ */
@@ -718,6 +718,10 @@ function finishMerge(a, b) {
   burst(x, y, col, 12 + t * 3, 170 + t * 20); burst(x, y, "#fff", 6 + t, 140 + t * 15, "star");
   G.rings.push({ x, y, r0: nb.r * .6, r1: nb.r * 1.9 + 10, life: .38, max: .38, col, w: 5 });
   G.rings.push({ x, y, r0: nb.r * .3, r1: nb.r * 1.2, life: .2, max: .2, col: "#fff", w: 3, flash: true });
+  if (t >= 4 && playing) for (const o of G.balls) {
+    if (o.dead || !isObst(o.tier)) continue;
+    if (Math.hypot(o.x - x, o.y - y) < nb.r + o.r + 34) { o.dead = true; const pp = 60 + t * 15; addScore(pp); burst(o.x, o.y, TIERS[o.tier].col, 14, 260, "star"); floatText(o.x, o.y - o.r - 8, "Pop! +" + pp, "#fff", 20); }
+  }
   const range = nb.r * 2.2 + 30;
   for (const o of G.balls) {
     if (o === nb || o.dead || o.mg) continue;
@@ -810,7 +814,7 @@ function levelComplete() {
   document.getElementById("lv-title").textContent = "Niveau " + G.level + " réussi!";
   let nm = maxSpawn(next) > maxSpawn(G.level) ? "De nouveaux ingrédients vont tomber. " : "";
   const nsp = Object.entries(SPEC_LV).find(([t, l]) => l === next); if (nsp) nm += "Une pièce spéciale arrive: " + TIERS[nsp[0]].n + "! ";
-  const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Attention: " + TIERS[nob[0]].n + " va encombrer le plat! ";
+  const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Niveau boss: " + TIERS[nob[0]].n + " envahit le plat! "; else if (isBoss(next)) nm += "Le prochain niveau est un boss! ";
   if (isBoss(G.level)) { addScore(1500); nm = "Boss vaincu! +1500 points et un basilic doré t'attend. " + nm; }
   document.getElementById("lv-text").textContent = nm + "Le plat rétrécit et la ligne limite descend: il faudra être plus malin!";
   setTimeout(() => { if (G.state === "levelup") show("ov-level"); }, 700);
@@ -909,8 +913,8 @@ function update(dt) {
     runTimer += dt; if (runTimer > 1.5) { runTimer = 0; saveRun(); }
     G.rainT = (G.rainT || 0) + dt;
     if (G.rainT >= rainEvery(G.level)) {
-      G.rainT = 0; const rt = randTier(), rr = TIERS[rt].r, b = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); b.vy = 500; G.balls.push(b);
-      G.texts.push({ x: b.x, y: SPAWN_Y + 30, txt: "Surprise!", col: "#ffd45e", size: 18, life: 1, age: 0 });
+      G.rainT = 0; const rt = (Math.random() * 3) | 0, rr = TIERS[rt].r, b = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); b.vy = 500; G.balls.push(b);
+      G.texts.push({ x: b.x, y: SPAWN_Y + 30, txt: "Petit cadeau!", col: "#ffd45e", size: 18, life: 1, age: 0 });
     }
   }
   const kd = (KEYS.right ? 1 : 0) - (KEYS.left ? 1 : 0);
@@ -1305,12 +1309,12 @@ function specGlow(c, r, t) {
 }
 function announce(t, kind) {
   if (G.discovered.has(t)) return; G.discovered.add(t); saveProgress();
-  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Ta délivrance: il souffle les voisins!", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne avec rien: ail ou piment pour l'ôter", 14: "Ne fusionne avec rien: ail ou piment pour l'ôter", 15: "Points ×2 pendant 12 secondes" })[t] || "", "#fff", 15);
+  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Ta délivrance: il souffle les voisins!", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 14: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 15: "Points ×2 pendant 12 secondes" })[t] || "", "#fff", 15);
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
 function randPiece(prev) {
-  const boss = isBoss(G.level), ob = [13, 14].filter(t => boss || G.level >= OBST_LV[t]);
-  if (ob.length && prev <= ROYAL && Math.random() < (boss ? .16 : Math.min(.11, .035 + .008 * (G.level - 6)))) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
+  const boss = isBoss(G.level), ob = boss ? [13, 14].filter(t => G.level >= OBST_LV[t]) : [];
+  if (ob.length && prev <= ROYAL && G.balls.filter(b => isObst(b.tier)).length < 3 && Math.random() < .14) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
   // le piment est la delivrance: il n'arrive que lorsque la pile approche de la ligne limite
   G.sincePim = (G.sincePim || 0) + 1;
   const prox = Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130));
@@ -1456,8 +1460,8 @@ const NEW_DRAW = [
   }
 ];
 const NEW_INFO = [
-  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Obstacle: il ne fusionne avec rien et prend de la place. Chasse-le avec l'ail ou le piment." },
-  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Obstacle: petit mais têtu, il ne fusionne pas. L'ail ou le piment l'éliminent." },
+  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Obstacle des boss: il ne fusionne avec rien. Une grosse fusion (à partir de l'oignon) juste à côté le fait éclater, l'ail et le piment aussi." },
+  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Obstacle des boss: petit mais têtu, il ne fusionne pas. Une grosse fusion à côté le fait éclater, l'ail et le piment aussi." },
   { n: "Parmesan doré", r: 27, pts: 0, col: "#ffd75a", d: "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin)." }
 ];
 NEW_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(NEW_DRAW[i]); });
@@ -1570,7 +1574,7 @@ NOTES.push(1397, 1480, 1568, 1760, 1976, 2093, 2349, 2637, 2794, 3136);
 const isSpec = t => t === 10 || t === 11 || t === 12 || t === 15;
 const isObst = t => t === 13 || t === 14;
 const isTrig = t => t === 10 || t === 11 || t === 15;
-const OBST_LV = { 13: 6, 14: 9 };
+const OBST_LV = { 13: 5, 14: 10 };   // premier boss ou chacun arrive
 SPEC_LV[15] = 5;
 function addScore(n) { G.score += G.multT > 0 ? n * 2 : n; }
 function parmesanBonus(sp) {
