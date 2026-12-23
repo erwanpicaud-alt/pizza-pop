@@ -847,12 +847,6 @@ function chefDraw(c, mood, t){
   c.restore();
 }
 
-const VOICE = { "Mamma mia!": "mamma", "Magnifico!": "magnifico", "Che bello!": "chebello", "Bravissimo!": "bravissimo", "Incredibile!": "incredibile", "Perfetto! Fiesta!": "fiesta", "Grazie mille!": "grazie", "Che schifo, l'ananas!": "ananas", "Mamma mia, le acciughe!": "acciughe", "Presto, il peperoncino!": "peperoncino", "Madonna mia!": "madonna", "Che disastro!": "disastro", "Perfetto!": "perfetto", "Che bravo!": "chebravo" };
-let curVoice = null;
-function speak(txt) {
-  const id = VOICE[txt]; if (muted || !id) return;
-  try { if (curVoice) curVoice.pause(); const a = new Audio("voix/" + id + ".wav"); a.volume = .95; curVoice = a; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-}
 function drawChefPop(c) {
   const k = G.chef; if (!k) return;
   const a = k.age, live = k.life - a, sl = Math.min(1, a / .28), out = Math.min(1, Math.max(0, live / .3));
@@ -868,7 +862,7 @@ function drawChefPop(c) {
 function chefSay(txt, force, mood) {
   if (G.state !== "playing" && !(force && (G.state === "over" || G.state === "levelup"))) return;
   if (!force && G.chefT > 0) return;
-  G.chefT = 3; G.chef = { txt, mood: mood || "wow", age: 0, life: 2.6 }; speak(txt);
+  G.chefT = 3; G.chef = { txt, mood: mood || "wow", age: 0, life: 2.6 };
 }
 function chefSayOld(txt, force) {
   if (G.state !== "playing" || (!force && G.chefT > 0)) return;
@@ -933,7 +927,7 @@ function drop() {
   G.balls.push(b); sfx.drop(G.heldTier); G.heldTier = G.nextTier; G.nextTier = randPiece(G.heldTier); G.cool = COOL; G.pulse = .35; runTimer = 1;
 }
 function levelComplete() {
-  G.state = "levelup"; sfx.win(); confetti(90); speak(["Bravissimo!", "Perfetto!", "Che bravo!"][(Math.random() * 3) | 0]);
+  G.state = "levelup"; sfx.win(); confetti(90);
   const next = G.level + 1;
   const stars = (G.lvMax || 0) < .55 ? 3 : (G.lvMax || 0) < .8 ? 2 : 1;
   if (!savedStars[G.level] || savedStars[G.level] < stars) { savedStars[G.level] = stars; try { localStorage.setItem("pizzapop_stars", JSON.stringify(savedStars)); } catch (e) {} }
@@ -971,7 +965,7 @@ function nextLevel() {
   if (isBoss(G.level)) { G.texts.push({ x: W / 2, y: 414, txt: "COUP DE FEU: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); sfx.warn(1); }
 }
 function gameOver() {
-  G.state = "over"; sfx.lose(); musicStop(); speak(["Mamma mia!", "Madonna mia!", "Che disastro!"][(Math.random() * 3) | 0]);
+  G.state = "over"; sfx.lose(); musicStop();
   document.querySelector("#ov-over h2").textContent = ["Mamma mia! Ça déborde!", "Madonna! Trop de pizza!", "Oh là là, le plat déborde!"][(Math.random() * 3) | 0];
   clearRun(); saveProgress(); const earned = G.score - (G.base || 0);
   if (earned > G.best) { G.best = earned; try { localStorage.setItem("pizzapop_best", G.best); } catch (e) {} }
@@ -1017,7 +1011,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 17";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 18";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
