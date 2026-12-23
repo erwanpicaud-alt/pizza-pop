@@ -1259,12 +1259,12 @@ const SPEC_DRAW = [
 ];
 
 const SPEC_INFO = [
-  { n: "Piment explosif", r: 27, pts: 0, col: "#ff6a3a", d: "Explose au contact: détruit les petits ingrédients autour de lui et repousse les gros. Ton sauveur quand le plat est presque plein!" },
+  { n: "Piment explosif", r: 27, pts: 0, col: "#ff6a3a", d: "Explose au contact: détruit les petits ingrédients autour de lui et repousse les gros. Il n'arrive que quand le plat est presque plein: ta délivrance!" },
   { n: "Ail magique", r: 27, pts: 0, col: "#e6d8f2", d: "Pose-le sur un ingrédient: tous ceux du même type disparaissent (points ×1,5). Il efface aussi les obstacles." },
   { n: "Basilic doré", r: 27, pts: 0, col: "#ffd23a", d: "Joker: touche n'importe quel ingrédient et le fait évoluer d'un cran." }
 ];
 SPEC_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SPEC_DRAW[i]); });
-const SPEC_LV = { 10: 2, 12: 3, 11: 4 };   // niveau de deblocage: piment, joker, ail
+const SPEC_LV = { 12: 2, 11: 3, 10: 4 };   // niveau de deblocage: joker, ail, piment
 const SPEC_HITS = [];
 function specGlow(c, r, t) {
   const p = .75 + .25 * Math.sin(t * 5), g = c.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6);
@@ -1273,13 +1273,19 @@ function specGlow(c, r, t) {
 }
 function announce(t, kind) {
   if (G.discovered.has(t)) return; G.discovered.add(t); saveProgress();
-  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Explose et souffle les voisins", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne avec rien: ail ou piment pour l'ôter", 14: "Ne fusionne avec rien: ail ou piment pour l'ôter", 15: "Points ×2 pendant 12 secondes" })[t] || "", "#fff", 15);
+  floatText(W / 2, 168, (kind === "obst" ? "Attention: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Ta délivrance: il souffle les voisins!", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne avec rien: ail ou piment pour l'ôter", 14: "Ne fusionne avec rien: ail ou piment pour l'ôter", 15: "Points ×2 pendant 12 secondes" })[t] || "", "#fff", 15);
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
 function randPiece(prev) {
   const ob = [13, 14].filter(t => G.level >= OBST_LV[t]);
   if (ob.length && prev <= TOP && Math.random() < Math.min(.11, .035 + .008 * (G.level - 6))) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
-  const un = [10, 12, 11, 15].filter(t => G.level >= SPEC_LV[t]);
+  // le piment est la delivrance: il n'arrive que lorsque la pile approche de la ligne limite
+  G.sincePim = (G.sincePim || 0) + 1;
+  const prox = Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130));
+  if (G.level >= SPEC_LV[10] && prev <= TOP && (prox > .35 || G.danger > 0) && G.sincePim >= 8 && !G.balls.some(b => b.tier === 10) && G.heldTier !== 10 && Math.random() < .5) {
+    G.sincePim = 0; announce(10, "spec"); return 10;
+  }
+  const un = [12, 11, 15].filter(t => G.level >= SPEC_LV[t]);
   G.sinceSp = (G.sinceSp || 0) + 1;
   if (un.length && prev <= TOP && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
     const t = un[(Math.random() * un.length) | 0]; G.sinceSp = 0;
