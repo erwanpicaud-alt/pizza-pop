@@ -733,9 +733,9 @@ function finishMerge(a, b) {
   }
   sfx.merge(t, combo); if (joker) sfx.joker(); if (isNew && playing) sfx.discover();
   if (playing) orderProgress(t);
-  if (sup) { floatText(x, y - nb.r - 74, "SUPER FUSION!", "#ff9ad5", 28); chefSay("Incredibile!", true); sfx.joker(); G.shake = Math.max(G.shake, 10); }
-  else if (t >= 7 && playing) chefSay(["Mamma mia!", "Magnifico!", "Che bello!", "Bravissimo!"][(Math.random() * 4) | 0]);
-  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto! Fiesta!", true); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
+  if (sup) { floatText(x, y - nb.r - 74, "SUPER FUSION!", "#ff9ad5", 28); chefSay("Incredibile!", true, "wow"); sfx.joker(); G.shake = Math.max(G.shake, 10); }
+  else if (t >= 7 && playing) { const i = (Math.random() * 4) | 0; chefSay(["Mamma mia!", "Magnifico!", "Che bello!", "Bravissimo!"][i], false, i === 3 ? "happy" : "wow"); }
+  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto! Fiesta!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
   if (t === FINAL) { nb.dead = true; cook(x, y); return; }
   haptic(t >= 5 ? 18 : 8);
   if (playing) {
@@ -765,7 +765,117 @@ function newPieces() {
   G.order = null; G.orderT = 3;
 }
 /* ---------- commandes de clients ---------- */
-function chefSay(txt, force) {
+/* ---------- le pizzaiolo ---------- */
+const OL = "#5a2a10";
+function chefDraw(c, mood, t){
+  t=t||0; c.save(); c.lineJoin="round"; c.lineCap="round";
+  const bob=Math.sin(t*3)*1.5; c.translate(0,bob);
+  const SK="#ffd9b8", RED="#e2403a", GRN="#3fa84a";
+  const up = mood==="wow"||mood==="love"||mood==="happy";
+  // bras gauche (manche rouge relevee, avant-bras nu)
+  c.strokeStyle=OL; c.lineWidth=3;
+  c.fillStyle=RED; c.beginPath(); c.ellipse(-38,56,10,12,.3,0,TAU); c.fill(); c.stroke();
+  c.fillStyle=SK; c.beginPath(); c.ellipse(-42,72,8,11,.25,0,TAU); c.fill(); c.stroke();
+  // corps: chemise rouge
+  c.fillStyle=RED; c.beginPath(); c.roundRect(-34,34,68,54,[18,18,14,14]); c.fill(); c.stroke();
+  // tablier blanc
+  c.fillStyle="#fff"; c.beginPath(); c.moveTo(-18,44); c.lineTo(18,44); c.lineTo(26,88); c.lineTo(-26,88); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle="#e8a39b"; c.lineWidth=2; c.beginPath(); c.moveTo(-24,64); c.lineTo(24,64); c.stroke();
+  c.fillStyle="#f6d8d4"; c.beginPath(); c.roundRect(-11,68,22,12,3); c.fill(); c.stroke();
+  // foulard vert
+  c.strokeStyle=OL; c.lineWidth=3; c.fillStyle=GRN; c.beginPath(); c.moveTo(-22,37); c.lineTo(22,37); c.lineTo(0,56); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle="#fff"; for(const [x,y] of [[-9,41],[9,41],[0,48]]){c.beginPath(); c.arc(x,y,1.8,0,TAU); c.fill();}
+  // bras droit + pelle a pizza
+  c.save(); c.translate(38,56); c.rotate(up?-1.9:-.2+Math.sin(t*4)*.05);
+  c.fillStyle=RED; c.beginPath(); c.ellipse(0,8,10,12,0,0,TAU); c.fill(); c.stroke();
+  c.fillStyle=SK; c.beginPath(); c.ellipse(0,23,8,11,0,0,TAU); c.fill(); c.stroke();
+  c.fillStyle=SK; c.beginPath(); c.arc(0,34,8.5,0,TAU); c.fill(); c.stroke();
+  c.restore();
+  if(up){
+    const hx=67, hy=46;
+    c.fillStyle="#b9824a"; c.strokeStyle=OL; c.lineWidth=3; c.beginPath(); c.roundRect(hx-4,-6,8,66,3); c.fill(); c.stroke();
+    c.fillStyle="#d6a266"; c.beginPath(); c.ellipse(hx,-28,28,26,0,0,TAU); c.fill(); c.stroke();
+    c.fillStyle="#ffcf4a"; c.strokeStyle="#c98a2a"; c.lineWidth=2.5; c.beginPath(); c.arc(hx,-28,21,0,TAU); c.fill(); c.stroke();
+    c.strokeStyle="#e9a85a"; c.lineWidth=5; c.beginPath(); c.arc(hx,-28,18,0,TAU); c.stroke();
+    c.fillStyle="#e8453c"; for(const [x,y] of [[-8,-8],[8,-6],[0,6],[-6,8],[10,8]]){c.beginPath(); c.arc(hx+x*.9,-28+y*.9,4.2,0,TAU); c.fill();}
+    c.fillStyle="#4fb04a"; for(const [x,y] of [[0,-14],[-13,2]]){c.beginPath(); c.ellipse(hx+x,-28+y,3.4,2,.5,0,TAU); c.fill();}
+  }
+  // oreilles
+  c.strokeStyle=OL; c.lineWidth=3; c.fillStyle=SK; for(const s of [-1,1]){c.beginPath(); c.arc(s*43,6,8,0,TAU); c.fill(); c.stroke();}
+  // cheveux sur les cotes
+  c.fillStyle="#4a2a14"; for(const s of [-1,1]){c.beginPath(); c.ellipse(s*38,-12,8,12,s*.3,0,TAU); c.fill(); c.stroke();}
+  // tete
+  const g=c.createRadialGradient(-12,-14,6,0,0,48); g.addColorStop(0,"#ffe8d0"); g.addColorStop(1,"#ffcfa5");
+  c.fillStyle=g; c.beginPath(); c.arc(0,4,43,0,TAU); c.fill(); c.stroke();
+  // casquette plate de pizzaiolo, penchee
+  c.save(); c.translate(0,-30); c.rotate(-.12);
+  c.fillStyle="#fff"; c.beginPath(); c.ellipse(0,-6,36,17,0,Math.PI,0); c.lineTo(36,2); c.lineTo(-36,2); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.arc(0,-22,4,0,TAU); c.fill(); c.stroke(); // pompon
+  const cols=[GRN,"#fff",RED]; for(let i=0;i<3;i++){ c.fillStyle=cols[i]; c.beginPath(); c.rect(-36+i*24,-5,24,9); c.fill(); }
+  c.strokeStyle=OL; c.lineWidth=3; c.beginPath(); c.roundRect(-36,-5,72,9,3); c.stroke();
+  c.restore();
+  // joues
+  c.fillStyle="rgba(255,120,140,.55)"; for(const s of [-1,1]){c.beginPath(); c.ellipse(s*27,16,9,6,0,0,TAU); c.fill();}
+  // yeux
+  const blink=(Math.sin(t*1.3)>.97);
+  for(const s of [-1,1]){
+    const x=s*17,y=2;
+    if(mood==="love"||mood==="happy"||blink){ c.strokeStyle=OL; c.lineWidth=3.5; c.beginPath(); c.arc(x,y+2,7,Math.PI*1.12,Math.PI*1.88); c.stroke(); }
+    else if(mood==="beurk"){ c.strokeStyle=OL; c.lineWidth=3.5; c.beginPath(); c.moveTo(x-7*s*-1*-1,y-6); c.moveTo(x-6,y-5); c.lineTo(x+6,y); c.lineTo(x-6,y+5); c.stroke(); if(s>0){} }
+    else { const R=mood==="wow"?10:8.5; c.fillStyle="#2a1208"; c.beginPath(); c.ellipse(x,y,R*.8,R,0,0,TAU); c.fill(); c.fillStyle="#fff"; c.beginPath(); c.arc(x-2.5,y-3.5,3.2,0,TAU); c.fill(); c.beginPath(); c.arc(x+2.5,y+3,1.6,0,TAU); c.fill(); }
+  }
+  // sourcils
+  c.strokeStyle="#6b3a18"; c.lineWidth=3.5;
+  for(const s of [-1,1]){ c.beginPath(); if(mood==="beurk"){c.moveTo(s*10,-14); c.lineTo(s*26,-8+(s>0?-4:4)*0);} else if(mood==="wow"){c.moveTo(s*9,-16); c.quadraticCurveTo(s*18,-24,s*27,-16);} else {c.moveTo(s*10,-13); c.quadraticCurveTo(s*18,-17,s*26,-12);} c.stroke(); }
+  // nez
+  c.fillStyle="#ffb090"; c.strokeStyle=OL; c.lineWidth=2.5; c.beginPath(); c.ellipse(0,13,6.5,5,0,0,TAU); c.fill(); c.stroke();
+  // bouche (sous la moustache)
+  c.lineWidth=3;
+  if(mood==="wow"||mood==="love"){ c.fillStyle="#7a1c1c"; c.beginPath(); c.ellipse(0,32,8,mood==="wow"?9:6,0,0,TAU); c.fill(); c.stroke(); c.fillStyle="#ff8a8a"; c.beginPath(); c.ellipse(0,36,5,3,0,0,TAU); c.fill(); }
+  else if(mood==="beurk"){ c.strokeStyle=OL; c.beginPath(); c.moveTo(-10,33); for(let i=0;i<=4;i++) c.lineTo(-10+i*5,33+(i%2?-3:3)); c.stroke(); }
+  else { c.fillStyle="#7a1c1c"; c.beginPath(); c.moveTo(-11,28); c.quadraticCurveTo(0,44,11,28); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#ff8a8a"; c.beginPath(); c.ellipse(0,35,5,3,0,0,TAU); c.fill(); }
+  // moustache enroulee
+  c.fillStyle="#5a3418"; c.strokeStyle=OL; c.lineWidth=2.5;
+  for(const s of [-1,1]){
+    c.save(); c.scale(s,1);
+    c.beginPath(); c.moveTo(0,19); c.quadraticCurveTo(10,12,24,17); c.quadraticCurveTo(36,20,35,28); c.quadraticCurveTo(33,34,27,30); c.quadraticCurveTo(30,25,22,24); c.quadraticCurveTo(10,28,0,25); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle="rgba(255,255,255,.22)"; c.beginPath(); c.ellipse(12,18,8,2.4,-.1,0,TAU); c.fill(); c.fillStyle="#5a3418";
+    c.restore();
+  }
+  if(mood==="love"){ c.fillStyle="#ff6f9a"; c.strokeStyle="#c2305a"; c.lineWidth=1.5; c.font="900 26px sans-serif"; c.textAlign="center"; c.fillText("♥",62,-8+Math.sin(t*5)*3); }
+  if(mood==="beurk"){ c.fillStyle="#8ad8ff"; c.strokeStyle="#3a8ab8"; c.lineWidth=2; c.beginPath(); c.moveTo(40,-10); c.quadraticCurveTo(48,4,40,8); c.quadraticCurveTo(32,4,40,-10); c.fill(); c.stroke(); }
+  c.restore();
+}
+
+function speak(txt) {
+  if (muted || !("speechSynthesis" in window)) return;
+  try {
+    const vs = speechSynthesis.getVoices(), v = vs.find(x => /^it/i.test(x.lang));
+    if (vs.length && !v) return;
+    const u = new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\s'!?,.]/gu, ""));
+    u.lang = "it-IT"; if (v) u.voice = v; u.rate = 1.08; u.pitch = 1.45; u.volume = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+try { speechSynthesis.getVoices(); } catch (e) {}
+function drawChefPop(c) {
+  const k = G.chef; if (!k) return;
+  const a = k.age, live = k.life - a, sl = Math.min(1, a / .28), out = Math.min(1, Math.max(0, live / .3));
+  const ease = 1 - Math.pow(1 - Math.min(sl, out), 3), cx = -90 + ease * 148, cy = 312;
+  c.save(); c.translate(cx, cy); c.scale(1.12, 1.12); chefDraw(c, k.mood, G.time); c.restore();
+  if (ease < .6) return;
+  c.save(); c.globalAlpha = Math.min(1, (ease - .6) / .4);
+  c.font = "900 22px 'Trebuchet MS',sans-serif"; const w = Math.min(W - 150, c.measureText(k.txt).width + 34), bx = 122, by = 196;
+  c.fillStyle = "#fff"; c.strokeStyle = "#5a2a10"; c.lineWidth = 3.5; c.beginPath(); c.roundRect(bx, by, w, 46, 16); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(bx + 6, by + 30); c.lineTo(bx - 22, by + 70); c.lineTo(bx + 32, by + 42); c.closePath(); c.fill(); c.stroke(); c.fillRect(bx + 4, by + 26, 30, 18);
+  c.fillStyle = "#7a2d12"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k.txt, bx + w / 2, by + 24); c.restore();
+}
+function chefSay(txt, force, mood) {
+  if (G.state !== "playing" && !(force && (G.state === "over" || G.state === "levelup"))) return;
+  if (!force && G.chefT > 0) return;
+  G.chefT = 3; G.chef = { txt, mood: mood || "wow", age: 0, life: 2.6 }; speak(txt);
+}
+function chefSayOld(txt, force) {
   if (G.state !== "playing" || (!force && G.chefT > 0)) return;
   G.chefT = 3; G.texts.push({ x: W / 2, y: 250, txt: "👨‍🍳 " + txt, col: "#fff", size: 24, life: 1.9, age: 0 });
 }
@@ -779,7 +889,7 @@ function orderProgress(t) {
   const o = G.order; if (!o || t !== o.tier) return;
   o.got++; if (o.got < o.need) { floatText(W / 2, 168, "Commande: " + o.got + "/" + o.need, "#fff2c8", 20); return; }
   addScore(o.bonus); G.spulse = .5; G.order = null; G.orderT = 4;
-  floatText(W / 2, 150, "Commande servie! +" + o.bonus, "#ffe27a", 28); confetti(30); sfx.win(); chefSay("Grazie mille!", true);
+  floatText(W / 2, 150, "Commande servie! +" + o.bonus, "#ffe27a", 28); confetti(30); sfx.win(); chefSay("Grazie mille!", true, "happy");
 }
 function show(id) { for (const o of document.querySelectorAll(".ov")) o.classList.toggle("show", o.id === id); }
 let savedLevel = 1, savedDisc = [];
@@ -812,7 +922,7 @@ function startGame(from, run) {
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next; G.reserve = TIERS[run.res] ? run.res : null;
     for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
     G.texts.push({ x: W / 2, y: 330, txt: "On reprend!", col: "#fff", size: 34, life: 2, age: 0 });
-  } else if (from > 1) { if (isBoss(from)) G.texts.push({ x: W / 2, y: 414, txt: "NIVEAU BOSS: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
+  } else if (from > 1) { if (isBoss(from)) G.texts.push({ x: W / 2, y: 414, txt: "COUP DE FEU: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
 }
 function swapReserve() {
   if (G.state !== "playing") return;
@@ -828,15 +938,15 @@ function drop() {
   G.balls.push(b); sfx.drop(G.heldTier); G.heldTier = G.nextTier; G.nextTier = randPiece(G.heldTier); G.cool = COOL; G.pulse = .35; runTimer = 1;
 }
 function levelComplete() {
-  G.state = "levelup"; sfx.win(); confetti(90);
+  G.state = "levelup"; sfx.win(); confetti(90); speak(["Bravissimo!", "Perfetto!", "Che bravo!"][(Math.random() * 3) | 0]);
   const next = G.level + 1;
   const stars = (G.lvMax || 0) < .55 ? 3 : (G.lvMax || 0) < .8 ? 2 : 1;
   if (!savedStars[G.level] || savedStars[G.level] < stars) { savedStars[G.level] = stars; try { localStorage.setItem("pizzapop_stars", JSON.stringify(savedStars)); } catch (e) {} }
   document.getElementById("lv-title").textContent = "Niveau " + G.level + " réussi! " + "★".repeat(stars) + "☆".repeat(3 - stars);
   let nm = maxSpawn(next) > maxSpawn(G.level) ? "De nouveaux ingrédients vont tomber. " : "";
   const nsp = Object.entries(SPEC_LV).find(([t, l]) => l === next); if (nsp) nm += "Une pièce spéciale arrive: " + TIERS[nsp[0]].n + "! ";
-  const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Niveau boss: " + TIERS[nob[0]].n + " envahit le plat! "; else if (isBoss(next)) nm += "Le prochain niveau est un boss! ";
-  if (isBoss(G.level)) { addScore(1500); nm = "Boss vaincu! +1500 points et un basilic doré t'attend. " + nm; }
+  const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Coup de feu: " + TIERS[nob[0]].n + " envahit le plat! "; else if (isBoss(next)) nm += "Le prochain niveau est un coup de feu (plat étroit)! ";
+  if (isBoss(G.level)) { addScore(1500); nm = "Coup de feu passé! +1500 points et un basilic doré t'attend. " + nm; }
   document.getElementById("lv-text").textContent = nm + "Les petits ingrédients seront servis, mais les gros restent dans le plat: garde-les pour faire de grosses pizzas!";
   setTimeout(() => { if (G.state === "levelup") show("ov-level"); }, 700);
 }
@@ -863,10 +973,10 @@ function nextLevel() {
   const nm = BGS[(G.level - 1) % BGS.length].name;
   G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 });
   G.texts.push({ x: W / 2, y: 372, txt: nm, col: "#ffd45e", size: 24, life: 2.4, age: 0 });
-  if (isBoss(G.level)) { G.texts.push({ x: W / 2, y: 414, txt: "NIVEAU BOSS: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); sfx.warn(1); }
+  if (isBoss(G.level)) { G.texts.push({ x: W / 2, y: 414, txt: "COUP DE FEU: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); sfx.warn(1); }
 }
 function gameOver() {
-  G.state = "over"; sfx.lose(); musicStop();
+  G.state = "over"; sfx.lose(); musicStop(); speak(["Mamma mia!", "Madonna mia!", "Che disastro!"][(Math.random() * 3) | 0]);
   document.querySelector("#ov-over h2").textContent = ["Mamma mia! Ça déborde!", "Madonna! Trop de pizza!", "Oh là là, le plat déborde!"][(Math.random() * 3) | 0];
   clearRun(); saveProgress(); const earned = G.score - (G.base || 0);
   if (earned > G.best) { G.best = earned; try { localStorage.setItem("pizzapop_best", G.best); } catch (e) {} }
@@ -971,6 +1081,7 @@ function update(dt) {
   if (G.cool > 0) G.cool -= dt;
   if (G.comboT > 0) G.comboT -= dt;
   if (G.chefT > 0) G.chefT -= dt;
+  if (G.chef) { G.chef.age += dt; if (G.chef.age > G.chef.life) G.chef = null; }
   G.bgFade = Math.max(0, G.bgFade - dt / .9); G.pulse = Math.max(0, G.pulse - dt); G.spulse = Math.max(0, G.spulse - dt);
   G.shake *= Math.exp(-dt * 8);
   let over = false, topY = 1e9;
@@ -1112,6 +1223,7 @@ function render() {
     c.globalAlpha = Math.min(1, t.life / .35); c.save(); c.translate(t.x, t.y); c.scale(sc, sc); textO(c, t.txt, 0, 0, t.size, t.col); c.restore();
   }
   c.globalAlpha = 1;
+  drawChefPop(c);
   c.restore();
 
   if (G.danger > 0) {
@@ -1134,7 +1246,7 @@ function drawHUD(c) {
   c.save(); c.translate(22, 52); c.scale(1 + G.spulse * .5, 1 + G.spulse * .5); textO(c, String(Math.round(G.disp)), 0, 0, 32, G.spulse > 0 ? "#ffe9a0" : "#fff", "left"); c.restore();
   // niveau
   const lg = c.createLinearGradient(0, 18, 0, 48); lg.addColorStop(0, "#ffd37a"); lg.addColorStop(1, "#ff9d3a"); if (isBoss(G.level)) { lg.addColorStop(0, "#ff9a8a"); lg.addColorStop(1, "#e8453c"); } c.fillStyle = lg; rrect(c, W / 2 - 52, 18, 104, 30, 15); c.fill(); c.strokeStyle = "rgba(122,45,18,.5)"; c.lineWidth = 2; c.stroke();
-  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "Boss " : "Niveau ") + G.level, W / 2, 33);
+  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "🔥 Niveau " : "Niveau ") + G.level, W / 2, 33);
   if (G.multT > 0) { c.save(); c.globalAlpha = Math.min(1, G.multT / .5); const pg = c.createLinearGradient(0, 54, 0, 74); pg.addColorStop(0, "#fff2a0"); pg.addColorStop(1, "#ffc233"); c.fillStyle = pg; rrect(c, W / 2 - 50, 53, 100, 22, 11); c.fill(); c.fillStyle = "#7a2d12"; c.font = "800 13px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Festin ×2 · " + Math.ceil(G.multT) + "s", W / 2, 65); c.restore(); }
   // prochain
   c.font = "700 11px 'Trebuchet MS',sans-serif"; c.fillStyle = "#ffcf9a"; c.fillText("SUIVANT", W - 140, 24);
@@ -1361,7 +1473,7 @@ function specGlow(c, r, t) {
 }
 function announce(t, kind) {
   if (G.discovered.has(t)) return; G.discovered.add(t); saveProgress();
-  if (kind === "obst") chefSay(t === 13 ? "Beurk, un ananas!" : "Pouah, des anchois!", true); else if (t === 10) chefSay("Vite, le piment!", true);
+  if (kind === "obst") chefSay(t === 13 ? "Che schifo, l'ananas!" : "Mamma mia, le acciughe!", true, "beurk"); else if (t === 10) chefSay("Presto, il peperoncino!", true, "wow");
   floatText(W / 2, 168, (kind === "obst" ? "Attention: " : kind === "slice" ? "Nouveau: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : kind === "slice" ? "#a6ff9d" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Ta délivrance: il souffle les voisins!", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 14: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 15: "Points ×2 pendant 12 secondes", 20: "2 identiques fusionnent: petite part → part → demi → pizza", 21: "2 identiques fusionnent: petite part → part → demi → pizza" })[t] || "", "#fff", 15);
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
@@ -1520,8 +1632,8 @@ const NEW_DRAW = [
   }
 ];
 const NEW_INFO = [
-  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Obstacle des boss: il ne fusionne avec rien. Une grosse fusion (à partir de l'oignon) juste à côté le fait éclater, l'ail et le piment aussi." },
-  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Obstacle des boss: petit mais têtu, il ne fusionne pas. Une grosse fusion à côté le fait éclater, l'ail et le piment aussi." },
+  { n: "Ananas controversé", r: 30, pts: 40, col: "#ffcf3a", d: "Obstacle des niveaux « coup de feu »: il ne fusionne avec rien. Une grosse fusion (à partir de l'oignon) juste à côté le fait éclater, l'ail et le piment aussi." },
+  { n: "Anchois", r: 19, pts: 40, col: "#8fb0c8", d: "Obstacle des niveaux « coup de feu »: petit mais têtu, il ne fusionne pas. Une grosse fusion à côté le fait éclater, l'ail et le piment aussi." },
   { n: "Parmesan doré", r: 27, pts: 0, col: "#ffd75a", d: "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin)." }
 ];
 NEW_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(NEW_DRAW[i]); });
