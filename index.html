@@ -1017,7 +1017,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") : "";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 16";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1875,7 +1875,12 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__pp = { G, drop, startGame, TIERS, update, BGS, SPECIALS, SPEC_DRAW };
 /* ---------- installation: mode hors-ligne ---------- */
-if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
+  // nouvelle version prete: on recharge tout de suite si on est au menu (jamais en pleine partie)
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtl && !reloaded && G.state !== "playing") { reloaded = true; location.reload(); } });
+  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").then(reg => { document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); }); }).catch(() => {}); });
+}
 </script>
 </body>
 </html>
