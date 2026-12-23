@@ -666,7 +666,7 @@ function physics(dt) {
           if (-vn > 560) sfx.bump(-vn);
         }
         if ((isTrig(a.tier) || isTrig(b.tier)) && a.age > .08 && b.age > .08) SPEC_HITS.push([a, b]);
-        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
+        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 21 && b.tier >= 20 && b.tier <= 21) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
       }
     }
   }
@@ -886,7 +886,7 @@ function openGuide() {
     return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
   const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle est grosse, ne la laisse pas encombrer le plat." };
-  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [20, 21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
     for (const i of ids) {
@@ -1375,7 +1375,7 @@ function randPiece(prev) {
     G.sincePim = 0; announce(10, "spec"); return 10;
   }
   // parts de pizza (3 tailles qui fusionnent)
-  if (G.level >= 3 && notSpec(prev) && Math.random() < .07) { const st = Math.random() < .3 ? 21 : 20; if (!G.discovered.has(st)) announce(st, "slice"); return st; }
+  if (G.level >= 3 && notSpec(prev) && Math.random() < .035) { const st = 21; if (!G.discovered.has(st)) announce(st, "slice"); return st; }
   // plat encombre d'obstacles: l'ail (qui les efface) arrive plus volontiers
   G.sinceAil = (G.sinceAil || 0) + 1;
   if (G.level >= SPEC_LV[11] && notSpec(prev) && G.sinceAil >= 6 && G.balls.filter(b => isObst(b.tier)).length >= 2 && !G.balls.some(b => b.tier === 11) && G.heldTier !== 11 && Math.random() < .5) {
@@ -1626,12 +1626,26 @@ PZ_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(PIZZAS_NEW[i]); });
 /* chaine d'evolution: 0..9 puis 16..19 (les pieces speciales gardent leurs numeros 10 a 15) */
 const FINAL = 19, ROYAL = 9;
 const isChain = t => t <= 9 || t >= 16;
-const nextOf = t => t === 9 ? 16 : t === 22 ? 8 : t + 1;
+const nextOf = t => t === 9 ? 16 : t === 22 ? 8 : t === 20 || t === 21 ? 22 : t + 1;
 const isBoss = l => l % 5 === 0;
 for (let i = 0; i < 16; i++) TIERS[i].r = Math.round(TIERS[i].r * 1.08 * 10) / 10;   // pieces un peu plus grosses (tablettes)
 TIERS[8].r = 48; TIERS[9].r = 54;   // la pizza et la royale restent plus petites pour que les geantes tiennent dans le plat
 NOTES.push(1397, 1480, 1568, 1760, 1976, 2093, 2349, 2637, 2794, 3136);
 /* ---------- parts de pizza: 3 tailles qui fusionnent jusqu'a la pizza ---------- */
+function cuteSlice(c, r, wide, half) {
+  c.save(); c.lineJoin = "round"; c.lineCap = "round";
+  const path = () => { c.beginPath(); if (half) { c.moveTo(-r * .96, r * .42); c.arc(0, r * .42, r * .96, Math.PI, 0); c.closePath(); } else { c.moveTo(0, r * .92); c.lineTo(-wide * r, -r * .38); c.quadraticCurveTo(0, -r * 1.2, wide * r, -r * .38); c.closePath(); } };
+  const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, "#ffeaa6"); g.addColorStop(1, "#ffc94a");
+  path(); c.fillStyle = g; c.fill();
+  c.strokeStyle = "#e9a85a"; c.lineWidth = r * .3; c.beginPath();
+  if (half) c.arc(0, r * .42, r * .82, Math.PI * 1.02, Math.PI * 1.98); else { c.moveTo(-wide * r * .9, -r * .46); c.quadraticCurveTo(0, -r * 1.0, wide * r * .9, -r * .46); }
+  c.stroke();
+  path(); c.strokeStyle = "#9a5a1c"; c.lineWidth = Math.max(2.4, r * .08); c.stroke();
+  c.fillStyle = "#5cc45e"; c.strokeStyle = "#2d7a2c"; c.lineWidth = Math.max(1.2, r * .03);
+  for (const [x, y, a] of (half ? [[-.55, .22, -.5], [.55, .22, .5], [0, .75, 0]] : [[-.32 * wide, .08, -.5], [.32 * wide, .08, .5], [0, .62, 0]])) { c.save(); c.translate(x * r, y * r); c.rotate(a); c.beginPath(); c.ellipse(0, 0, r * .11, r * .06, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+  c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(-r * .38, -r * .4, r * .14, r * .06, -.6, 0, TAU); c.fill();
+  c.restore(); return [half ? .06 : -.12, half ? .8 : .78, 0];
+}
 function sliceDraw(c, r, w, half) {
   c.save(); c.lineJoin = "round"; c.lineCap = "round";
   const path = () => { c.beginPath(); if (half) { c.moveTo(-r * .98, r * .4); c.arc(0, r * .4, r * .98, Math.PI, 0); c.closePath(); } else { c.moveTo(0, r * .98); c.lineTo(-w * r, -r * .42); c.quadraticCurveTo(0, -r * 1.14, w * r, -r * .42); c.closePath(); } };
@@ -1647,10 +1661,10 @@ function sliceDraw(c, r, w, half) {
 }
 const SLICE_INFO = [
   { n: "Petite part", r: 24, pts: 60, col: "#ffd45a", d: "Une petite part de pizza. 2 petites parts → une part." },
-  { n: "Part de pizza", r: 33, pts: 120, col: "#ffcf4a", d: "2 parts → une demi-pizza." },
+  { n: "Part de pizza", r: 33, pts: 120, col: "#ffcf4a", d: "2 parts (de toute taille) → une demi-pizza." },
   { n: "Demi-pizza", r: 43, pts: 200, col: "#f0b030", d: "2 demi-pizzas → une pizza entière." }
 ];
-const SLICE_DRAW = [(c, r) => sliceDraw(c, r, .62, false), (c, r) => sliceDraw(c, r, .86, false), (c, r) => sliceDraw(c, r, 1, true)];
+const SLICE_DRAW = [(c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, 1, true)];
 SLICE_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SLICE_DRAW[i]); });
 NOTES.push(1109, 1245, 1397);
 const notSpec = t => !(t >= 10 && t <= 15);
