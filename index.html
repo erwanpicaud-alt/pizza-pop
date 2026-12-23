@@ -847,17 +847,12 @@ function chefDraw(c, mood, t){
   c.restore();
 }
 
+const VOICE = { "Mamma mia!": "mamma", "Magnifico!": "magnifico", "Che bello!": "chebello", "Bravissimo!": "bravissimo", "Incredibile!": "incredibile", "Perfetto! Fiesta!": "fiesta", "Grazie mille!": "grazie", "Che schifo, l'ananas!": "ananas", "Mamma mia, le acciughe!": "acciughe", "Presto, il peperoncino!": "peperoncino", "Madonna mia!": "madonna", "Che disastro!": "disastro", "Perfetto!": "perfetto", "Che bravo!": "chebravo" };
+let curVoice = null;
 function speak(txt) {
-  if (muted || !("speechSynthesis" in window)) return;
-  try {
-    const vs = speechSynthesis.getVoices(), v = vs.find(x => /^it/i.test(x.lang));
-    if (vs.length && !v) return;
-    const u = new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\s'!?,.]/gu, ""));
-    u.lang = "it-IT"; if (v) u.voice = v; u.rate = 1.08; u.pitch = 1.45; u.volume = 1;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch (e) {}
+  const id = VOICE[txt]; if (muted || !id) return;
+  try { if (curVoice) curVoice.pause(); const a = new Audio("voix/" + id + ".wav"); a.volume = .95; curVoice = a; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
 }
-try { speechSynthesis.getVoices(); } catch (e) {}
 function drawChefPop(c) {
   const k = G.chef; if (!k) return;
   const a = k.age, live = k.life - a, sl = Math.min(1, a / .28), out = Math.min(1, Math.max(0, live / .3));
