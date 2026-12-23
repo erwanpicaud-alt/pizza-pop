@@ -6,6 +6,9 @@
 <title>Pizza Pop!</title>
 <meta name="claude:search" content="Jeu de puzzle à physique en style kawaii: on lâche des ingrédients dans un plat et deux ingrédients identiques fusionnent en un plus gros, du grain de blé jusqu'à la pizza royale. Niveaux avec objectifs de score et plat qui rétrécit. Dans l'esprit de Suika (le jeu de la pastèque) et de Fruit Merge.">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#2b1a12;overflow:hidden;font-family:"Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Varela Round","Nunito","Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 body{display:flex;align-items:center;justify-content:center}
@@ -159,6 +162,7 @@ function resize() {
   ctx.setTransform(d, 0, 0, d, 0, 0);
 }
 addEventListener("resize", resize); resize();
+try { if (document.fonts && document.fonts.load) document.fonts.load("700 18px Fredoka").catch(() => {}); } catch (e) {}
 
 /* ============================ AUDIO ============================ */
 let ac = null, muted = false, master = null, wetBus = null, noiseBuf = null;
@@ -679,7 +683,12 @@ function burst(x, y, col, n, spd, kind) {
     G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - spd * .3, life: .6 + Math.random() * .5, max: 1.1, col, size: 3 + Math.random() * 5, star: kind === "star" || Math.random() < .4, rot: Math.random() * 6 });
   }
 }
-function floatText(x, y, txt, col, size) { G.texts.push({ x, y, txt, col: col || "#fff", size: size || 22, life: 1.1, age: 0 }); }
+function toast(txt, col) { if (!G.toasts) G.toasts = []; G.toasts.push({ txt, col: col || "#fff", age: 0, life: 2.2 }); while (G.toasts.length > 3) G.toasts.splice(1, 1); }
+function floatText(x, y, txt, col, size) {
+  size = size || 20;
+  if (x === W / 2 || size >= 26) { toast(txt, col); return; }
+  G.texts.push({ x, y, txt, col: col || "#fff", size: Math.min(size, 20), life: 1, age: 0 }); if (G.texts.length > 5) G.texts.shift();
+}
 const CONFETTI = ["#ff5646", "#ffd84d", "#5cc45e", "#4aa3ff", "#ff8fb1", "#ffb347"];
 function confetti(n) {
   for (let i = 0; i < n; i++) G.parts.push({ x: Math.random() * W, y: -10 - Math.random() * 100, vx: (Math.random() - .5) * 120, vy: 80 + Math.random() * 200, life: 2.2 + Math.random(), max: 3, col: CONFETTI[i % CONFETTI.length], size: 4 + Math.random() * 5, star: Math.random() < .3, rot: Math.random() * 6 });
@@ -712,8 +721,7 @@ function finishMerge(a, b) {
   const playing = G.state === "playing";
   let combo = 1;
   if (playing) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; combo = G.combo; }
-  let t = nextOf(base), sup = false;
-  if (playing && combo >= 4 && combo % 2 === 0 && t !== FINAL) { t = nextOf(t); sup = true; }
+  const t = nextOf(base);
   const nb = makeBall(t, x, y), col = TIERS[t].col;
   nb.vx = (a.vx + b.vx) / 2; nb.vy = (a.vy + b.vy) / 2 - 40; nb.age = Math.max(a.age, b.age);
   nb.sc = .55; nb.p = -.12; nb.happy = 1.3; G.balls.push(nb);
@@ -732,18 +740,14 @@ function finishMerge(a, b) {
     if (d < range + o.r) { const f = (1 - d / (range + o.r)) * (110 + t * 28); o.vx += dx / d * f; o.vy += dy / d * f; o.pv += f * .01; }
   }
   sfx.merge(t, combo); if (joker) sfx.joker(); if (isNew && playing) sfx.discover();
-  if (playing) orderProgress(t);
-  if (sup) { floatText(x, y - nb.r - 74, "SUPER FUSION!", "#ff9ad5", 28); chefSay("Incredibile!", true, "wow"); sfx.joker(); G.shake = Math.max(G.shake, 10); }
-  else if (t >= 7 && playing) { const i = (Math.random() * 4) | 0; chefSay(["Mamma mia!", "Magnifico!", "Che bello!", "Bravissimo!"][i], false, i === 3 ? "happy" : "wow"); }
-  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto! Fiesta!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
-  if (t === FINAL) { nb.dead = true; cook(x, y); return; }
+  if (t >= 7 && t !== ROYAL && playing) { mascotMood("happy", 1.2); if (t >= 17 && t !== FINAL) chefSay("Mamma mia!", true, "wow"); }
+  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
+  if (t === FINAL) { nb.dead = true; chefSay("Bravissimo!", true, "love"); cook(x, y); return; }
   haptic(t >= 5 ? 18 : 8);
   if (playing) {
     const pts = TIERS[t].pts * combo; addScore(pts); G.spulse = .35;
-    floatText(x, y - nb.r * .6, "+" + pts, "#fff", 20 + Math.min(t, 8) * 1.5);
-    if (joker) floatText(x, y - nb.r - 36, "Joker!", "#ffe27a", 22);
-    if (combo > 1) floatText(x, y - nb.r - 18, "Combo x" + combo + "!", combo > 3 ? "#ff9d4d" : "#ffd45e", 22 + Math.min(combo, 6) * 2);
-    else if (t >= 4) floatText(x, y - nb.r - 18, PRAISE[(Math.random() * PRAISE.length) | 0], "#ffd45e", 22);
+    floatText(x, y - nb.r * .6, "+" + pts, "#fff", 18);
+    if (combo > 1) floatText(x, y - nb.r - 18, "Combo x" + combo + "!", combo > 3 ? "#ff9d4d" : "#ffd45e", 19);
     if (isNew) { floatText(W / 2, 168, "Nouveau: " + TIERS[t].n + "!", "#a6ff9d", 26); burst(W / 2, 168, "#a6ff9d", 16, 200, "star"); }
   }
   if (t >= 5) G.shake = Math.max(G.shake, 4 + Math.min(t, 12));
@@ -757,8 +761,8 @@ function cook(x, y) {
 }
 
 /* ============================ JEU ============================ */
-function setLevelGeometry() { const th = (G.level - 1) % BGS.length; if (th !== G.theme) { G.theme = th; SPRK = 0; }
-  const cw = trayWidth(G.level); L = (W - cw) / 2; R = L + cw; DANGER = dangerFor(G.level); }
+function setLevelGeometry() {
+ const cw = trayWidth(G.level); L = (W - cw) / 2; R = L + cw; DANGER = dangerFor(G.level); }
 function newPieces() {
   G.heldTier = randTier(); G.sinceSp = 0; G.nextTier = randPiece(G.heldTier); G.cool = 0;
   if (G.bonusStart) { G.heldTier = G.bonusStart; G.bonusStart = 0; }
@@ -847,38 +851,34 @@ function chefDraw(c, mood, t){
   c.restore();
 }
 
-function drawChefPop(c) {
-  const k = G.chef; if (!k) return;
-  const a = k.age, live = k.life - a, sl = Math.min(1, a / .28), out = Math.min(1, Math.max(0, live / .3));
-  const ease = 1 - Math.pow(1 - Math.min(sl, out), 3), cx = -90 + ease * 148, cy = 312;
-  c.save(); c.translate(cx, cy); c.scale(1.12, 1.12); chefDraw(c, k.mood, G.time); c.restore();
-  if (ease < .6) return;
-  c.save(); c.globalAlpha = Math.min(1, (ease - .6) / .4);
-  c.font = "900 22px 'Trebuchet MS',sans-serif"; const w = Math.min(W - 150, c.measureText(k.txt).width + 34), bx = 122, by = 196;
-  c.fillStyle = "#fff"; c.strokeStyle = "#5a2a10"; c.lineWidth = 3.5; c.beginPath(); c.roundRect(bx, by, w, 46, 16); c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(bx + 6, by + 30); c.lineTo(bx - 22, by + 70); c.lineTo(bx + 32, by + 42); c.closePath(); c.fill(); c.stroke(); c.fillRect(bx + 4, by + 26, 30, 18);
-  c.fillStyle = "#7a2d12"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k.txt, bx + w / 2, by + 24); c.restore();
-}
+function mascotMood(m, t) { G.moodM = m; G.moodT = t; }
 function chefSay(txt, force, mood) {
-  if (G.state !== "playing" && !(force && (G.state === "over" || G.state === "levelup"))) return;
+  if (G.state !== "playing") return;
   if (!force && G.chefT > 0) return;
-  G.chefT = 3; G.chef = { txt, mood: mood || "wow", age: 0, life: 2.6 };
+  G.chefT = 4; G.chef = { txt, age: 0, life: 2.2 }; mascotMood(mood || "happy", 2.2);
 }
-function chefSayOld(txt, force) {
-  if (G.state !== "playing" || (!force && G.chefT > 0)) return;
-  G.chefT = 3; G.texts.push({ x: W / 2, y: 250, txt: "👨‍🍳 " + txt, col: "#fff", size: 24, life: 1.9, age: 0 });
+/* Pizza YOLO: la petite mascotte en haut a gauche */
+function drawMascot(c) {
+  if (G.state !== "playing") return;
+  const m = G.danger > .4 ? "beurk" : G.moodT > 0 ? G.moodM : "calm";
+  c.save(); c.translate(46, 153); c.scale(.5, .5); chefDraw(c, m, G.time); c.restore();
+  const k = G.chef; if (!k) return;
+  const al = Math.min(1, k.age / .15, (k.life - k.age) / .3); if (al <= 0) return;
+  c.save(); c.globalAlpha = al; c.font = "700 15px 'Fredoka','Trebuchet MS',sans-serif";
+  const w = c.measureText(k.txt).width + 24, bx = 92, by = 124;
+  c.fillStyle = "#fff"; c.strokeStyle = "#5a2a10"; c.lineWidth = 2.5; c.beginPath(); c.roundRect(bx, by, w, 28, 14); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(bx + 1, by + 10); c.lineTo(bx - 10, by + 20); c.lineTo(bx + 8, by + 22); c.closePath(); c.fill(); c.stroke(); c.fillRect(bx + 1, by + 9, 8, 13);
+  c.fillStyle = "#7a2d12"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k.txt, bx + w / 2, by + 15); c.restore();
 }
-function newOrder() {
-  const lv = G.level, hi = Math.min(8, 2 + Math.floor((lv + 1) / 2)), t = 2 + ((Math.random() * (hi - 1)) | 0);
-  const need = t <= 3 ? 3 : t <= 5 ? 2 : 1, bonus = Math.round(TIERS[t].pts * need * 5 / 50) * 50;
-  G.order = { tier: t, need, got: 0, bonus };
-  floatText(W / 2, 168, "Nouvelle commande!", "#fff2c8", 22); sfx.discover();
-}
-function orderProgress(t) {
-  const o = G.order; if (!o || t !== o.tier) return;
-  o.got++; if (o.got < o.need) { floatText(W / 2, 168, "Commande: " + o.got + "/" + o.need, "#fff2c8", 20); return; }
-  addScore(o.bonus); G.spulse = .5; G.order = null; G.orderT = 4;
-  floatText(W / 2, 150, "Commande servie! +" + o.bonus, "#ffe27a", 28); confetti(30); sfx.win(); chefSay("Grazie mille!", true, "happy");
+function drawToast(c) {
+  const t = G.toasts && G.toasts[0]; if (!t) return;
+  const lim = G.toasts.length > 1 ? Math.min(t.life, 1.5) : t.life, a = t.age;
+  const al = Math.max(0, Math.min(1, a / .15, (lim - a) / .3)); if (al <= 0) return;
+  c.save(); c.globalAlpha = al; let sz = 18; c.font = "700 " + sz + "px 'Fredoka','Trebuchet MS',sans-serif";
+  if (c.measureText(t.txt).width > W - 70) { sz = 14; c.font = "700 14px 'Fredoka','Trebuchet MS',sans-serif"; }
+  const w = c.measureText(t.txt).width + 30, y = 181 + (1 - Math.min(1, a / .2)) * 8;
+  c.fillStyle = "rgba(60,25,10,.8)"; c.strokeStyle = "rgba(255,210,140,.65)"; c.lineWidth = 2; rrect(c, W / 2 - w / 2, y - 15, w, 30, 15); c.fill(); c.stroke();
+  c.fillStyle = t.col; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t.txt, W / 2, y + 1); c.restore();
 }
 function show(id) { for (const o of document.querySelectorAll(".ov")) o.classList.toggle("show", o.id === id); }
 let savedLevel = 1, savedDisc = [];
@@ -904,14 +904,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveR
 addEventListener("pagehide", saveRun);
 function startGame(from, run) {
   from = typeof from === "number" ? from : 1; run = run && run.balls ? run : null; if (run) from = run.level;
-  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.bonusStart = 0; G.order = null; G.orderT = 5; G.reserve = null; G.lvMax = 0; G.fiesta = 0; G.chefT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
+  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.bonusStart = 0; G.order = null; G.orderT = 5; G.reserve = null; G.lvMax = 0; G.fiesta = 0; G.chefT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.toasts = []; G.chef = null; G.moodT = 0; G.combo = 0; G.comboT = 0;
   G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
   if (run) {
     G.score = G.disp = run.score; G.base = run.base || 0; G.multT = run.multT || 0;
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next; G.reserve = TIERS[run.res] ? run.res : null;
     for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
-    G.texts.push({ x: W / 2, y: 330, txt: "On reprend!", col: "#fff", size: 34, life: 2, age: 0 });
-  } else if (from > 1) { if (isBoss(from)) G.texts.push({ x: W / 2, y: 414, txt: "COUP DE FEU: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
+    toast("On reprend!");
+  } else if (from > 1) { toast("Niveau " + G.level + " · " + BGS[(G.level - 1) % BGS.length].name, "#ffe9b0"); if (isBoss(from)) toast("Coup de feu: plat étroit!", "#ff9a8a"); }
 }
 function swapReserve() {
   if (G.state !== "playing") return;
@@ -952,7 +952,6 @@ function carryOver() {
   }
   for (const b of keep) { b.x = Math.max(L + b.r + 1, Math.min(R - b.r - 1, b.x)); b.vx = b.vy = 0; b.mg = null; b.age = 2; }
   G.balls = keep; G.lvMax = 0;
-  if (gone.length) G.texts.push({ x: W / 2, y: 450, txt: "Ménage fait: les petits ingrédients sont servis!", col: "#ffe9b0", size: 18, life: 2.4, age: 0 });
 }
 function nextLevel() {
   for (const b of G.balls) burst(b.x, b.y, TIERS[b.tier].col, 6, 200);
@@ -960,9 +959,8 @@ function nextLevel() {
   if (isBoss(G.level)) G.bonusStart = 12;
   G.level++; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); carryOver(); newPieces(); G.state = "playing"; show(null); G.base = G.base || 0; saveRun();
   const nm = BGS[(G.level - 1) % BGS.length].name;
-  G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 });
-  G.texts.push({ x: W / 2, y: 372, txt: nm, col: "#ffd45e", size: 24, life: 2.4, age: 0 });
-  if (isBoss(G.level)) { G.texts.push({ x: W / 2, y: 414, txt: "COUP DE FEU: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); sfx.warn(1); }
+  toast("Niveau " + G.level + " · " + nm, "#ffe9b0");
+  if (isBoss(G.level)) { toast("Coup de feu: plat étroit!", "#ff9a8a"); sfx.warn(1); }
 }
 function gameOver() {
   G.state = "over"; sfx.lose(); musicStop();
@@ -985,7 +983,7 @@ function openGuide() {
     return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
   const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle est grosse, ne la laisse pas encombrer le plat." };
-  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13, 14]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
     for (const i of ids) {
@@ -1011,7 +1009,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 18";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 19";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1047,17 +1045,11 @@ function update(dt) {
   G.time += dt; if (G.paused) return;
   if (G.state === "playing") {
     if (G.multT > 0) G.multT -= dt;
-    if (!G.order && G.level >= 2) { G.orderT -= dt; if (G.orderT <= 0) newOrder(); }
     if (G.fiesta > 0) {
       G.fiesta -= dt; G.fiT = (G.fiT || 0) - dt;
       if (G.fiT <= 0) { G.fiT = .55; const rt = (Math.random() * 2) | 0, rr = TIERS[rt].r, fb = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); fb.vy = 400; G.balls.push(fb); confetti(4); }
     }
     runTimer += dt; if (runTimer > 1.5) { runTimer = 0; saveRun(); }
-    G.rainT = (G.rainT || 0) + dt;
-    if (G.rainT >= rainEvery(G.level)) {
-      G.rainT = 0; const rt = (Math.random() * 3) | 0, rr = TIERS[rt].r, b = makeBall(rt, L + rr + Math.random() * (R - L - 2 * rr), SPAWN_Y - 20); b.vy = 500; G.balls.push(b);
-      G.texts.push({ x: b.x, y: SPAWN_Y + 30, txt: "Petit cadeau!", col: "#ffd45e", size: 18, life: 1, age: 0 });
-    }
   }
   const kd = (KEYS.right ? 1 : 0) - (KEYS.left ? 1 : 0);
   if (kd && G.state === "playing") { G.kv = Math.min((G.kv || 260) + dt * 1800, 800); G.x = Math.max(L, Math.min(R, G.x + kd * G.kv * dt)); } else G.kv = 260;
@@ -1069,8 +1061,9 @@ function update(dt) {
   G.disp += (G.score - G.disp) * Math.min(1, dt * 8);
   if (G.cool > 0) G.cool -= dt;
   if (G.comboT > 0) G.comboT -= dt;
-  if (G.chefT > 0) G.chefT -= dt;
+  if (G.chefT > 0) G.chefT -= dt; if (G.moodT > 0) G.moodT -= dt; if (G.aiutoT > 0) G.aiutoT -= dt;
   if (G.chef) { G.chef.age += dt; if (G.chef.age > G.chef.life) G.chef = null; }
+  if (G.toasts && G.toasts.length) { const tt = G.toasts[0]; tt.age += dt; if (tt.age > (G.toasts.length > 1 ? Math.min(tt.life, 1.5) : tt.life)) G.toasts.shift(); }
   G.bgFade = Math.max(0, G.bgFade - dt / .9); G.pulse = Math.max(0, G.pulse - dt); G.spulse = Math.max(0, G.spulse - dt);
   G.shake *= Math.exp(-dt * 8);
   let over = false, topY = 1e9;
@@ -1087,6 +1080,7 @@ function update(dt) {
   if (G.state === "playing") {
     G.danger = over ? Math.min(G.danger + dt, 2.2) : Math.max(G.danger - dt * 2, 0);
     if (G.danger > 0) { G.wt -= dt; if (G.wt <= 0) { G.wt = Math.max(.18, .55 - G.danger * .25); sfx.warn(G.danger); } }
+    if (G.danger > 1 && !(G.aiutoT > 0)) { chefSay("Aiuto!", true, "beurk"); G.aiutoT = 9; }
     if (G.danger >= 2) gameOver();
     else if (G.score >= goalFor(G.level)) levelComplete();
   }
@@ -1111,7 +1105,7 @@ function wood(c) {
   const g = c.createLinearGradient(0, 0, 0, FLOOR + 20); g.addColorStop(0, "#b67a45"); g.addColorStop(1, "#7b4a26"); return g;
 }
 function textO(c, txt, x, y, size, col, align) {
-  c.font = "800 " + size + "px 'Trebuchet MS',system-ui,sans-serif"; c.textAlign = align || "center"; c.textBaseline = "middle";
+  c.font = "800 " + size + "px 'Fredoka','Trebuchet MS',system-ui,sans-serif"; c.textAlign = align || "center"; c.textBaseline = "middle";
   c.lineWidth = Math.max(3, size * .18); c.strokeStyle = "rgba(70,25,10,.85)"; c.lineJoin = "round"; c.strokeText(txt, x, y);
   c.fillStyle = col || "#fff"; c.fillText(txt, x, y);
 }
@@ -1212,7 +1206,7 @@ function render() {
     c.globalAlpha = Math.min(1, t.life / .35); c.save(); c.translate(t.x, t.y); c.scale(sc, sc); textO(c, t.txt, 0, 0, t.size, t.col); c.restore();
   }
   c.globalAlpha = 1;
-  drawChefPop(c);
+  drawMascot(c); drawToast(c);
   c.restore();
 
   if (G.danger > 0) {
@@ -1231,14 +1225,14 @@ function panel(c, x, y, w, h, r) {
 function drawHUD(c) {
   panel(c, 8, 8, W - 16, 98, 18);
   // score
-  c.font = "700 12px 'Trebuchet MS',sans-serif"; c.textAlign = "left"; c.fillStyle = "#ffcf9a"; c.textBaseline = "middle"; c.fillText("SCORE", 22, 26);
+  c.font = "700 12px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "left"; c.fillStyle = "#ffcf9a"; c.textBaseline = "middle"; c.fillText("SCORE", 22, 26);
   c.save(); c.translate(22, 52); c.scale(1 + G.spulse * .5, 1 + G.spulse * .5); textO(c, String(Math.round(G.disp)), 0, 0, 32, G.spulse > 0 ? "#ffe9a0" : "#fff", "left"); c.restore();
   // niveau
   const lg = c.createLinearGradient(0, 18, 0, 48); lg.addColorStop(0, "#ffd37a"); lg.addColorStop(1, "#ff9d3a"); if (isBoss(G.level)) { lg.addColorStop(0, "#ff9a8a"); lg.addColorStop(1, "#e8453c"); } c.fillStyle = lg; rrect(c, W / 2 - 52, 18, 104, 30, 15); c.fill(); c.strokeStyle = "rgba(122,45,18,.5)"; c.lineWidth = 2; c.stroke();
-  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "🔥 Niveau " : "Niveau ") + G.level, W / 2, 33);
-  if (G.multT > 0) { c.save(); c.globalAlpha = Math.min(1, G.multT / .5); const pg = c.createLinearGradient(0, 54, 0, 74); pg.addColorStop(0, "#fff2a0"); pg.addColorStop(1, "#ffc233"); c.fillStyle = pg; rrect(c, W / 2 - 50, 53, 100, 22, 11); c.fill(); c.fillStyle = "#7a2d12"; c.font = "800 13px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Festin ×2 · " + Math.ceil(G.multT) + "s", W / 2, 65); c.restore(); }
+  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "🔥 Niveau " : "Niveau ") + G.level, W / 2, 33);
+  if (G.multT > 0) { c.save(); c.globalAlpha = Math.min(1, G.multT / .5); const pg = c.createLinearGradient(0, 54, 0, 74); pg.addColorStop(0, "#fff2a0"); pg.addColorStop(1, "#ffc233"); c.fillStyle = pg; rrect(c, W / 2 - 50, 53, 100, 22, 11); c.fill(); c.fillStyle = "#7a2d12"; c.font = "800 13px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Fiesta ×2 · " + Math.ceil(G.multT) + "s", W / 2, 65); c.restore(); }
   // prochain
-  c.font = "700 11px 'Trebuchet MS',sans-serif"; c.fillStyle = "#ffcf9a"; c.fillText("SUIVANT", W - 140, 24);
+  c.font = "700 11px 'Fredoka','Trebuchet MS',sans-serif"; c.fillStyle = "#ffcf9a"; c.fillText("SUIVANT", W - 140, 24);
   const nt = G.nextTier, nr = TIERS[nt].r, k = Math.min(1, 22 / nr);
   const pk = k * (1 + G.pulse * 1.2); c.save(); c.translate(W - 140, 56); c.scale(pk, pk); if (isSpec(nt)) specGlow(c, nr, G.time); drawBallFast(c, nt, nr, CALM, G.time); c.restore();
   // progression
@@ -1250,16 +1244,11 @@ function drawHUD(c) {
     c.fillStyle = g; rrect(c, 22, 82, bw, 16, 8); c.fill();
     c.fillStyle = "rgba(255,255,255,.32)"; rrect(c, 26, 84, Math.max(8, bw - 8), 5, 2.5); c.fill();
   }
-  c.font = "800 11px 'Trebuchet MS',sans-serif"; c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText("Objectif " + goal, W / 2, 90.5);
+  c.font = "800 11px 'Fredoka','Trebuchet MS',sans-serif"; c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText("Objectif " + goal, W / 2, 90.5);
 
-  if (G.order && G.state === "playing") {
-    const o = G.order; c.save(); c.globalAlpha = .9; c.fillStyle = "#fff7e0"; c.strokeStyle = "#c98b4e"; c.lineWidth = 2; rrect(c, 12, 110, 156, 26, 10); c.fill(); c.stroke();
-    c.fillStyle = "#7a2d12"; c.font = "800 11px 'Trebuchet MS',sans-serif"; c.textAlign = "left"; c.fillText("Commande", 20, 123);
-    c.drawImage(LEG[o.tier].on, 86, 113, 20, 20); c.font = "800 12px 'Trebuchet MS',sans-serif"; c.fillText(o.got + "/" + o.need, 110, 123); c.fillStyle = "#c2551a"; c.fillText("+" + o.bonus, 134, 123); c.restore();
-  }
   if (G.state === "playing") {
     c.save(); c.fillStyle = "rgba(52,22,10,.82)"; c.strokeStyle = "rgba(255,205,130,.55)"; c.lineWidth = 2; rrect(c, 394, 112, 40, 46, 11); c.fill(); c.stroke();
-    c.fillStyle = "#ffcf9a"; c.font = "800 8px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("RÉSERVE", 414, 152);
+    c.fillStyle = "#ffcf9a"; c.font = "800 8px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("RÉSERVE", 414, 152);
     if (G.reserve != null) { const rt = G.reserve, rr = TIERS[rt].r, k = Math.min(1, 14 / rr); c.translate(414, 130); c.scale(k, k); if (isSpec(rt)) specGlow(c, rr, G.time); drawBallFast(c, rt, rr, CALM, G.time); }
     else { c.fillStyle = "rgba(255,255,255,.35)"; c.font = "800 22px sans-serif"; c.fillText("+", 414, 131); }
     c.restore();
@@ -1462,12 +1451,12 @@ function specGlow(c, r, t) {
 }
 function announce(t, kind) {
   if (G.discovered.has(t)) return; G.discovered.add(t); saveProgress();
-  if (kind === "obst") chefSay(t === 13 ? "Che schifo, l'ananas!" : "Mamma mia, le acciughe!", true, "beurk"); else if (t === 10) chefSay("Presto, il peperoncino!", true, "wow");
+  if (kind === "obst") chefSay("Che schifo!", true, "beurk");
   floatText(W / 2, 168, (kind === "obst" ? "Attention: " : kind === "slice" ? "Nouveau: " : "Pièce spéciale: ") + TIERS[t].n + "!", kind === "obst" ? "#ffb08a" : kind === "slice" ? "#a6ff9d" : "#ffe27a", 24); floatText(W / 2, 196, ({ 10: "Ta délivrance: il souffle les voisins!", 11: "Efface tous les ingrédients du même type", 12: "Fait évoluer n'importe quel ingrédient", 13: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 14: "Ne fusionne pas: fais éclater avec une grosse fusion à côté", 15: "Points ×2 pendant 12 secondes", 20: "2 identiques fusionnent: petite part → part → demi → pizza", 21: "2 identiques fusionnent: petite part → part → demi → pizza" })[t] || "", "#fff", 15);
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
 function randPiece(prev) {
-  const boss = isBoss(G.level), ob = boss ? [13, 14].filter(t => G.level >= OBST_LV[t]) : [];
+  const boss = isBoss(G.level), ob = boss ? [13].filter(t => G.level >= OBST_LV[t]) : [];
   if (ob.length && notSpec(prev) && G.balls.filter(b => isObst(b.tier)).length < 3 && Math.random() < .14) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
   // le piment est la delivrance: il n'arrive que lorsque la pile approche de la ligne limite
   G.sincePim = (G.sincePim || 0) + 1;
@@ -1482,7 +1471,7 @@ function randPiece(prev) {
   if (G.level >= SPEC_LV[11] && notSpec(prev) && G.sinceAil >= 6 && G.balls.filter(b => isObst(b.tier)).length >= 2 && !G.balls.some(b => b.tier === 11) && G.heldTier !== 11 && Math.random() < .5) {
     G.sinceAil = 0; G.sinceSp = 0; announce(11, "spec"); return 11;
   }
-  const un = [12, 11, 15].filter(t => G.level >= SPEC_LV[t]);
+  const un = [12, 11].filter(t => G.level >= SPEC_LV[t]);
   G.sinceSp = (G.sinceSp || 0) + 1;
   if (un.length && notSpec(prev) && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
     const t = un[(Math.random() * un.length) | 0]; G.sinceSp = 0;
@@ -1770,31 +1759,13 @@ SLICE_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SLICE_DRAW[i]); });
 NOTES.push(1109, 1245, 1397);
 const notSpec = t => !(t >= 10 && t <= 15);
 
-/* ---------- accessoires de la pizza selon le decor ---------- */
-const hatFn = (c, r, straw, ribbon) => { c.fillStyle = straw; c.strokeStyle = "#8a6a20"; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -r * .92, r * .6, r * .13, 0, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.ellipse(0, -r * 1.0, r * .3, r * .2, 0, Math.PI, 0); c.fill(); c.stroke(); c.fillStyle = ribbon; c.fillRect(-r * .3, -r * 1.04, r * .6, r * .08); };
-const bonnet = (c, r, col) => { c.fillStyle = col; c.strokeStyle = "#7a2d12"; c.lineWidth = 2; c.beginPath(); c.moveTo(-r * .5, -r * .8); c.quadraticCurveTo(-r * .4, -r * 1.35, r * .55, -r * 1.2); c.quadraticCurveTo(r * .1, -r * 1.0, r * .5, -r * .8); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(-r * .55, -r * .88, r * 1.1, r * .16, r * .06); c.fill(); c.stroke(); c.beginPath(); c.arc(r * .55, -r * 1.2, r * .09, 0, TAU); c.fill(); c.stroke(); };
-const ACC = [
-  null,
-  (c, r) => hatFn(c, r, "#f2d27a", "#d9263a"),
-  (c, r) => { for (let i = 0; i < 7; i++) { const a = -Math.PI * .85 + i * (Math.PI * .7 / 6); c.save(); c.translate(Math.cos(a) * r * .98, Math.sin(a) * r * .98); c.rotate(a + Math.PI / 2); c.fillStyle = i % 2 ? "#4fb04a" : "#6ccb55"; c.strokeStyle = "#2d7a2c"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, r * .1, r * .17, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); } },
-  (c, r) => { c.fillStyle = "#ff8a2a"; c.strokeStyle = "#c2430a"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -r * 1.55); c.quadraticCurveTo(r * .32, -r * 1.2, r * .22, -r * .95); c.quadraticCurveTo(0, -r * .85, -r * .22, -r * .95); c.quadraticCurveTo(-r * .32, -r * 1.2, 0, -r * 1.55); c.fill(); c.stroke(); c.fillStyle = "#ffe14a"; c.beginPath(); c.ellipse(0, -r * 1.08, r * .09, r * .15, 0, 0, TAU); c.fill(); },
-  (c, r) => bonnet(c, r, "#4a63c9"),
-  (c, r) => { c.fillStyle = "#fff6b0"; for (const [x, y, k] of [[-.95, -.55, .14], [.98, -.4, .11], [.82, -.95, .09], [-.7, -1.0, .08]]) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * k * .3 : r * k; i ? c.lineTo(x * r + Math.cos(a) * rr, y * r + Math.sin(a) * rr) : c.moveTo(x * r + Math.cos(a) * rr, y * r + Math.sin(a) * rr); } c.closePath(); c.fill(); } },
-  (c, r) => { c.strokeStyle = "#7a4a1c"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -r * 1.55); c.lineTo(0, -r * .8); c.stroke(); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "#fff" : "#e8453c"; c.beginPath(); c.moveTo(0, -r * 1.55); c.arc(0, -r * 1.55, r * .62, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); c.closePath(); c.fill(); } },
-  (c, r) => bonnet(c, r, "#e8453c"),
-  (c, r) => { c.strokeStyle = "#8a5a2a"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(r * .75, -r * .7); c.quadraticCurveTo(r * .7, -r * 1.05, r * .85, -r * 1.2); c.stroke(); c.fillStyle = "#ff7a9a"; c.strokeStyle = "#c2305a"; c.beginPath(); c.ellipse(r * .88, -r * 1.42, r * .2, r * .26, 0, 0, TAU); c.fill(); c.stroke(); },
-  (c, r) => hatFn(c, r, "#f6ecc8", "#3a6fe0"),
-  (c, r) => { c.fillStyle = "#e8453c"; c.strokeStyle = "#8a1c1c"; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -r * .92, r * .52, r * .3, 0, Math.PI, 0); c.fill(); c.stroke(); c.fillStyle = "#fff"; for (const [x, y, k] of [[-.25, -1.05, .07], [.05, -1.15, .08], [.3, -1.0, .06]]) { c.beginPath(); c.arc(x * r, y * r, r * k, 0, TAU); c.fill(); } },
-  (c, r) => { c.fillStyle = "rgba(190,230,255,.22)"; c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = Math.max(2.5, r * .06); c.beginPath(); c.arc(0, 0, r * 1.08, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = Math.max(2, r * .05); c.beginPath(); c.arc(0, 0, r * .9, Math.PI * 1.12, Math.PI * 1.4); c.stroke(); }
-];
-const _draw8 = DRAW[8];
-DRAW[8] = (c, r, t) => { const f = _draw8(c, r, t), a = ACC[G.theme | 0]; if (a) { c.save(); a(c, r); c.restore(); } return f; };
+
 
 
 const isSpec = t => t === 10 || t === 11 || t === 12 || t === 15;
 const isObst = t => t === 13 || t === 14;
 const isTrig = t => t === 10 || t === 11 || t === 15;
-const OBST_LV = { 13: 5, 14: 10 };   // premier boss ou chacun arrive
+const OBST_LV = { 13: 5 };   // premier boss ou chacun arrive
 SPEC_LV[15] = 5;
 function addScore(n) { G.score += G.multT > 0 ? n * 2 : n; }
 function parmesanBonus(sp) {
