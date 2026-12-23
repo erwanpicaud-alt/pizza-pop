@@ -63,7 +63,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 
   <div class="ov show" id="ov-menu">
     <canvas id="logo" width="880" height="540"></canvas>
-    <span class="tag">Fusionne les ingrédients, vise la pizza royale 👑</span>
+    <span class="tag">Fusionne les ingrédients, jusqu'à la pizza du Chef 👨‍🍳</span>
     <div class="how">
       <div><b>👆</b>Glisse pour viser, relâche pour lâcher</div>
       <div><b>✨</b>Deux identiques fusionnent</div>
@@ -113,7 +113,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 const W = 440, H = 760;
 const TRAY_TOP = 195, FLOOR = 690, SPAWN_Y = 140;
 let DANGER = 215;
-const dangerFor = l => Math.min(425, 215 + 35 * (l - 1));
+const dangerFor = l => Math.min(415, 215 + 30 * (l - 1));
 const TAU = Math.PI * 2;
 
 const TIERS = [
@@ -131,8 +131,8 @@ const TIERS = [
 const TOP = TIERS.length - 1;
 const GOALS = [3000, 7500, 20000, 32000, 48000];
 const goalFor = l => l <= 5 ? GOALS[l - 1] : 48000 + 15000 * (l - 5) + 1500 * (l - 5) * (l - 4);
-const trayWidth = l => Math.max(335, 380 - 9 * (l - 1));
-const maxSpawn = l => [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
+const trayWidth = l => Math.max(335, 380 - 9 * (l - 1)) - (l % 5 === 0 ? 24 : 0);
+const maxSpawn = l => l >= 16 ? 6 : [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
 const flatten = l => l < 3 ? .1 + (l - 1) * .15 : Math.min(.85, .55 + (l - 3) * .1);
 let RAINK = 1;
 const rainEvery = l => l < 4 ? 1e9 : RAINK * Math.max(5, 20 - 2.2 * (l - 4));
@@ -593,6 +593,10 @@ function idleAnim(c, tier, r, id, vx, vy, t) {
     case 6: c.scale(1 + s(t * 2.5 + ph) * .04 * k, 1 - s(t * 2.5 + ph) * .04 * k); break;           // mozzarella: gelatineuse
     case 7: c.rotate(s(t * 1.8 + ph) * .12 * k); break;                                              // pepperoni: se balance
     case 8: c.rotate(s(t * 1.5 + ph) * .05 * k); c.scale(1 + s(t * 3 + ph) * .02 * k, 1 + s(t * 3 + ph) * .02 * k); break; // pizza
+    case 16: c.rotate(s(t * 1.4 + ph) * .05 * k); break;
+    case 17: c.scale(1 + s(t * 2 + ph) * .03 * k, 1 - s(t * 2 + ph) * .03 * k); break;
+    case 18: c.rotate(s(t * 1.2 + ph) * .04 * k); c.scale(1 + s(t * 2.4 + ph) * .02 * k, 1 + s(t * 2.4 + ph) * .02 * k); break;
+    case 19: c.rotate(s(t * 1.6 + ph) * .06 * k); c.scale(1 + s(t * 3 + ph) * .025 * k, 1 + s(t * 3 + ph) * .025 * k); break;
     case 10: c.rotate(s(t * 14 + ph) * .07); break;                                                   // piment: tremble
     case 11: c.rotate(s(t * 3 + ph) * .1 * k); c.scale(1 + s(t * 4 + ph) * .03, 1 - s(t * 4 + ph) * .03); break; // ail: se dandine
     case 13: c.rotate(s(t * 2 + ph) * .06); c.scale(1 + s(t * 3 + ph) * .02, 1 - s(t * 3 + ph) * .02); break;  // ananas: boude
@@ -662,7 +666,7 @@ function physics(dt) {
           if (-vn > 560) sfx.bump(-vn);
         }
         if ((isTrig(a.tier) || isTrig(b.tier)) && a.age > .08 && b.age > .08) SPEC_HITS.push([a, b]);
-        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && a.tier <= TOP) || (a.tier === 12 && b.tier < TOP) || (b.tier === 12 && a.tier < TOP))) mergePairs.push([a, b]);
+        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
       }
     }
   }
@@ -704,9 +708,8 @@ function advanceMerges(dt) {
 function finishMerge(a, b) {
   a.dead = b.dead = true;
   const ma = a.r * a.r, mb = b.r * b.r, x = (a.x * ma + b.x * mb) / (ma + mb), y = (a.y * ma + b.y * mb) / (ma + mb);
-  const base = a.tier > TOP ? b.tier : a.tier, joker = a.tier > TOP || b.tier > TOP;
-  if (base === TOP) { cook(x, y); return; }
-  const t = base + 1, nb = makeBall(t, x, y), playing = G.state === "playing", col = TIERS[t].col;
+  const joker = a.tier === 12 || b.tier === 12, base = a.tier === 12 ? b.tier : a.tier;
+  const t = nextOf(base), nb = makeBall(t, x, y), playing = G.state === "playing", col = TIERS[t].col;
   nb.vx = (a.vx + b.vx) / 2; nb.vy = (a.vy + b.vy) / 2 - 40; nb.age = Math.max(a.age, b.age);
   nb.sc = .55; nb.p = -.12; nb.happy = 1.3; G.balls.push(nb);
   let combo = 1;
@@ -722,6 +725,9 @@ function finishMerge(a, b) {
     if (d < range + o.r) { const f = (1 - d / (range + o.r)) * (110 + t * 28); o.vx += dx / d * f; o.vy += dy / d * f; o.pv += f * .01; }
   }
   sfx.merge(t, combo); if (joker) sfx.joker(); if (isNew && playing) sfx.discover();
+  if (playing) orderProgress(t);
+  if (t === ROYAL && playing) { addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
+  if (t === FINAL) { nb.dead = true; cook(x, y); return; }
   haptic(t >= 5 ? 18 : 8);
   if (playing) {
     const pts = TIERS[t].pts * combo; addScore(pts); G.spulse = .35;
@@ -731,18 +737,36 @@ function finishMerge(a, b) {
     else if (t >= 4) floatText(x, y - nb.r - 18, PRAISE[(Math.random() * PRAISE.length) | 0], "#ffd45e", 22);
     if (isNew) { floatText(W / 2, 168, "Nouveau: " + TIERS[t].n + "!", "#a6ff9d", 26); burst(W / 2, 168, "#a6ff9d", 16, 200, "star"); }
   }
-  if (t >= 5) G.shake = Math.max(G.shake, 4 + t);
+  if (t >= 5) G.shake = Math.max(G.shake, 4 + Math.min(t, 12));
 }
 function cook(x, y) {
   burst(x, y, "#ffd700", 50, 420, "star"); burst(x, y, "#fff", 24, 300, "star");
   G.rings.push({ x, y, r0: 20, r1: 220, life: .6, max: .6, col: "#ffd700", w: 8 });
   G.shake = 14; sfx.cook(); haptic([20, 40, 30]);
-  if (G.state === "playing") { addScore(1000); G.spulse = .5; floatText(x, y - 20, "Pizza royale! +1000", "#ffd45e", 28); G.score = Math.max(G.score, goalFor(G.level)); }
+  if (G.state === "playing") { addScore(1000); G.spulse = .5; // la pizza du Chef termine le niveau
+    floatText(x, y - 20, "Pizza du Chef! +4000", "#ffd45e", 30); addScore(3000); confetti(80); G.score = Math.max(G.score, goalFor(G.level)); }
 }
 
 /* ============================ JEU ============================ */
 function setLevelGeometry() { const cw = trayWidth(G.level); L = (W - cw) / 2; R = L + cw; DANGER = dangerFor(G.level); }
-function newPieces() { G.heldTier = randTier(); G.sinceSp = 0; G.nextTier = randPiece(G.heldTier); G.cool = 0; }
+function newPieces() {
+  G.heldTier = randTier(); G.sinceSp = 0; G.nextTier = randPiece(G.heldTier); G.cool = 0;
+  if (G.bonusStart) { G.heldTier = G.bonusStart; G.bonusStart = 0; }
+  G.order = null; G.orderT = 3;
+}
+/* ---------- commandes de clients ---------- */
+function newOrder() {
+  const lv = G.level, hi = Math.min(8, 2 + Math.floor((lv + 1) / 2)), t = 2 + ((Math.random() * (hi - 1)) | 0);
+  const need = t <= 3 ? 3 : t <= 5 ? 2 : 1, bonus = Math.round(TIERS[t].pts * need * 5 / 50) * 50;
+  G.order = { tier: t, need, got: 0, bonus };
+  floatText(W / 2, 168, "Nouvelle commande!", "#fff2c8", 22); sfx.discover();
+}
+function orderProgress(t) {
+  const o = G.order; if (!o || t !== o.tier) return;
+  o.got++; if (o.got < o.need) { floatText(W / 2, 168, "Commande: " + o.got + "/" + o.need, "#fff2c8", 20); return; }
+  addScore(o.bonus); G.spulse = .5; G.order = null; G.orderT = 4;
+  floatText(W / 2, 150, "Commande servie! +" + o.bonus, "#ffe27a", 28); confetti(30); sfx.win();
+}
 function show(id) { for (const o of document.querySelectorAll(".ov")) o.classList.toggle("show", o.id === id); }
 let savedLevel = 1, savedDisc = [];
 try { savedLevel = Math.max(1, +localStorage.getItem("pizzapop_level") || 1); savedDisc = JSON.parse(localStorage.getItem("pizzapop_disc") || "[]"); } catch (e) {}
@@ -765,14 +789,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveR
 addEventListener("pagehide", saveRun);
 function startGame(from, run) {
   from = typeof from === "number" ? from : 1; run = run && run.balls ? run : null; if (run) from = run.level;
-  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
+  audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.bonusStart = 0; G.order = null; G.orderT = 5; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.combo = 0; G.comboT = 0;
   G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
   if (run) {
     G.score = G.disp = run.score; G.base = run.base || 0; G.multT = run.multT || 0;
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next;
     for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
     G.texts.push({ x: W / 2, y: 330, txt: "On reprend!", col: "#fff", size: 34, life: 2, age: 0 });
-  } else if (from > 1) { G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
+  } else if (from > 1) { if (isBoss(from)) G.texts.push({ x: W / 2, y: 414, txt: "NIVEAU BOSS: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 }); G.texts.push({ x: W / 2, y: 372, txt: BGS[(G.level - 1) % BGS.length].name, col: "#ffd45e", size: 24, life: 2.4, age: 0 }); }
 }
 function clampX(x, r) { return Math.max(L + r + 2, Math.min(R - r - 2, x)); }
 function drop() {
@@ -787,16 +811,19 @@ function levelComplete() {
   let nm = maxSpawn(next) > maxSpawn(G.level) ? "De nouveaux ingrédients vont tomber. " : "";
   const nsp = Object.entries(SPEC_LV).find(([t, l]) => l === next); if (nsp) nm += "Une pièce spéciale arrive: " + TIERS[nsp[0]].n + "! ";
   const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Attention: " + TIERS[nob[0]].n + " va encombrer le plat! ";
+  if (isBoss(G.level)) { addScore(1500); nm = "Boss vaincu! +1500 points et un basilic doré t'attend. " + nm; }
   document.getElementById("lv-text").textContent = nm + "Le plat rétrécit et la ligne limite descend: il faudra être plus malin!";
   setTimeout(() => { if (G.state === "levelup") show("ov-level"); }, 700);
 }
 function nextLevel() {
   for (const b of G.balls) burst(b.x, b.y, TIERS[b.tier].col, 6, 200);
   G.bgPrev = (G.level - 1) % BGS.length; G.bgFade = 1; G.rainT = 0;
+  if (isBoss(G.level)) G.bonusStart = 12;
   G.balls = []; G.level++; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); newPieces(); G.state = "playing"; show(null); G.base = G.base || 0; saveRun();
   const nm = BGS[(G.level - 1) % BGS.length].name;
   G.texts.push({ x: W / 2, y: 330, txt: "Niveau " + G.level, col: "#fff", size: 34, life: 2.4, age: 0 });
   G.texts.push({ x: W / 2, y: 372, txt: nm, col: "#ffd45e", size: 24, life: 2.4, age: 0 });
+  if (isBoss(G.level)) { G.texts.push({ x: W / 2, y: 414, txt: "NIVEAU BOSS: plat étroit, obstacles!", col: "#ff9a8a", size: 22, life: 2.6, age: 0 }); sfx.warn(1); }
 }
 function gameOver() {
   G.state = "over"; sfx.lose(); musicStop();
@@ -813,13 +840,12 @@ function openGuide() {
   guideReturn = document.querySelector(".ov.show") ? document.querySelector(".ov.show").id : null;
   const grid = document.getElementById("guide-grid"); grid.innerHTML = "";
   const role = i => {
-    if (i < TOP - 1) return "2 × " + TIERS[i].n + " → " + TIERS[i + 1].n + ". Rapporte " + TIERS[i + 1].pts + " points.";
-    if (i === TOP - 1) return "2 × Pizza → la Pizza royale, le sommet! Rapporte " + TIERS[TOP].pts + " points.";
-    if (i === TOP) return "Le sommet du jeu! Dès qu'elle apparaît: +1000 points et le niveau est réussi tout de suite!";
-    return TIERS[i].d;
+    if (i === FINAL) return "Le sommet du jeu! Dès qu'elle apparaît: +4000 points et le niveau est réussi.";
+    if (i === ROYAL) return "2 × Pizza royale → " + TIERS[16].n + ". Le premier gros bonus: +600 points dès qu'elle apparaît!";
+    return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
-  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "La pizza! Elle est grosse, ne la laisse pas encombrer le plat." };
-  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
+  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle est grosse, ne la laisse pas encombrer le plat." };
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12, 15]], ["Obstacles", [13, 14]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
     for (const i of ids) {
@@ -829,7 +855,7 @@ function openGuide() {
       if (!ok) g.filter = "grayscale(1) brightness(.6)";
       drawBall(g, i, tr.r, CALM, 0);
       const tx = document.createElement("div"), nm = document.createElement("b"), ds = document.createElement("span");
-      nm.textContent = ok ? tr.n : "???"; ds.textContent = ok ? (FULL[i] || role(i)) : (i > TOP ? (isObst(i) ? "Obstacle: tu le découvriras en jouant" : "Pièce spéciale: à découvrir") : "Pas encore découvert: fusionne pour le voir");
+      nm.textContent = ok ? tr.n : "???"; ds.textContent = ok ? (FULL[i] || role(i)) + (i >= 16 && tr.d ? " " + tr.d : "") : (i >= 10 && i <= 15 ? (isObst(i) ? "Obstacle: tu le découvriras en jouant" : "Pièce spéciale: à découvrir") : "Pas encore découvert: fusionne pour le voir");
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
@@ -879,6 +905,7 @@ function update(dt) {
   G.time += dt; if (G.paused) return;
   if (G.state === "playing") {
     if (G.multT > 0) G.multT -= dt;
+    if (!G.order && G.level >= 2) { G.orderT -= dt; if (G.orderT <= 0) newOrder(); }
     runTimer += dt; if (runTimer > 1.5) { runTimer = 0; saveRun(); }
     G.rainT = (G.rainT || 0) + dt;
     if (G.rainT >= rainEvery(G.level)) {
@@ -1057,8 +1084,8 @@ function drawHUD(c) {
   c.font = "700 12px 'Trebuchet MS',sans-serif"; c.textAlign = "left"; c.fillStyle = "#ffcf9a"; c.textBaseline = "middle"; c.fillText("SCORE", 22, 26);
   c.save(); c.translate(22, 52); c.scale(1 + G.spulse * .5, 1 + G.spulse * .5); textO(c, String(Math.round(G.disp)), 0, 0, 32, G.spulse > 0 ? "#ffe9a0" : "#fff", "left"); c.restore();
   // niveau
-  const lg = c.createLinearGradient(0, 18, 0, 48); lg.addColorStop(0, "#ffd37a"); lg.addColorStop(1, "#ff9d3a"); c.fillStyle = lg; rrect(c, W / 2 - 52, 18, 104, 30, 15); c.fill(); c.strokeStyle = "rgba(122,45,18,.5)"; c.lineWidth = 2; c.stroke();
-  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Niveau " + G.level, W / 2, 33);
+  const lg = c.createLinearGradient(0, 18, 0, 48); lg.addColorStop(0, "#ffd37a"); lg.addColorStop(1, "#ff9d3a"); if (isBoss(G.level)) { lg.addColorStop(0, "#ff9a8a"); lg.addColorStop(1, "#e8453c"); } c.fillStyle = lg; rrect(c, W / 2 - 52, 18, 104, 30, 15); c.fill(); c.strokeStyle = "rgba(122,45,18,.5)"; c.lineWidth = 2; c.stroke();
+  c.fillStyle = "#7a2d12"; c.font = "800 16px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "Boss " : "Niveau ") + G.level, W / 2, 33);
   if (G.multT > 0) { c.save(); c.globalAlpha = Math.min(1, G.multT / .5); const pg = c.createLinearGradient(0, 54, 0, 74); pg.addColorStop(0, "#fff2a0"); pg.addColorStop(1, "#ffc233"); c.fillStyle = pg; rrect(c, W / 2 - 50, 53, 100, 22, 11); c.fill(); c.fillStyle = "#7a2d12"; c.font = "800 13px 'Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Festin ×2 · " + Math.ceil(G.multT) + "s", W / 2, 65); c.restore(); }
   // prochain
   c.font = "700 11px 'Trebuchet MS',sans-serif"; c.fillStyle = "#ffcf9a"; c.fillText("SUIVANT", W - 140, 24);
@@ -1075,6 +1102,11 @@ function drawHUD(c) {
   }
   c.font = "800 11px 'Trebuchet MS',sans-serif"; c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText("Objectif " + goal, W / 2, 90.5);
 
+  if (G.order && G.state === "playing") {
+    const o = G.order; c.save(); c.globalAlpha = .9; c.fillStyle = "#fff7e0"; c.strokeStyle = "#c98b4e"; c.lineWidth = 2; rrect(c, 12, 110, 156, 26, 10); c.fill(); c.stroke();
+    c.fillStyle = "#7a2d12"; c.font = "800 11px 'Trebuchet MS',sans-serif"; c.textAlign = "left"; c.fillText("Commande", 20, 123);
+    c.drawImage(LEG[o.tier].on, 86, 113, 20, 20); c.font = "800 12px 'Trebuchet MS',sans-serif"; c.fillText(o.got + "/" + o.need, 110, 123); c.fillStyle = "#c2551a"; c.fillText("+" + o.bonus, 134, 123); c.restore();
+  }
   // legende de la chaine d'evolution
   panel(c, 8, 716, W - 16, 38, 16);
   for (let i = 0; i <= TOP; i++) {
@@ -1277,17 +1309,17 @@ function announce(t, kind) {
   burst(W / 2, 168, kind === "obst" ? "#ffb08a" : "#ffe27a", 16, 200, "star"); sfx.discover();
 }
 function randPiece(prev) {
-  const ob = [13, 14].filter(t => G.level >= OBST_LV[t]);
-  if (ob.length && prev <= TOP && Math.random() < Math.min(.11, .035 + .008 * (G.level - 6))) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
+  const boss = isBoss(G.level), ob = [13, 14].filter(t => boss || G.level >= OBST_LV[t]);
+  if (ob.length && prev <= ROYAL && Math.random() < (boss ? .16 : Math.min(.11, .035 + .008 * (G.level - 6)))) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
   // le piment est la delivrance: il n'arrive que lorsque la pile approche de la ligne limite
   G.sincePim = (G.sincePim || 0) + 1;
   const prox = Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130));
-  if (G.level >= SPEC_LV[10] && prev <= TOP && (prox > .35 || G.danger > 0) && G.sincePim >= 8 && !G.balls.some(b => b.tier === 10) && G.heldTier !== 10 && Math.random() < .5) {
+  if (G.level >= SPEC_LV[10] && prev <= ROYAL && (prox > .35 || G.danger > 0) && G.sincePim >= 8 && !G.balls.some(b => b.tier === 10) && G.heldTier !== 10 && Math.random() < .5) {
     G.sincePim = 0; announce(10, "spec"); return 10;
   }
   const un = [12, 11, 15].filter(t => G.level >= SPEC_LV[t]);
   G.sinceSp = (G.sinceSp || 0) + 1;
-  if (un.length && prev <= TOP && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
+  if (un.length && prev <= ROYAL && Math.random() < (G.sinceSp >= 14 ? .25 : .035)) {
     const t = un[(Math.random() * un.length) | 0]; G.sinceSp = 0;
     announce(t, "spec");
     return t;
@@ -1429,6 +1461,112 @@ const NEW_INFO = [
   { n: "Parmesan doré", r: 27, pts: 0, col: "#ffd75a", d: "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin)." }
 ];
 NEW_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(NEW_DRAW[i]); });
+/* ===== pizzas geantes (apres la pizza royale) ===== */
+const PIZZAS_NEW = [
+  /* 4 fromages */ (c, r, t) => {
+    body(c, r, "#eeb25c", "#ffd89a", "#d58b34", "#9a5a1c");
+    dot(c, 0, 0, r * .84, "#e8493a"); dot(c, 0, 0, r * .77, "#ffe58a");
+    c.fillStyle = "rgba(235,175,40,.6)"; for (const [a, d, k] of [[.3, .62, .07], [1.5, .7, .05], [2.6, .66, .06], [3.7, .7, .05], [4.9, .64, .065], [5.8, .58, .045]]) { c.beginPath(); c.arc(Math.cos(a) * r * d, Math.sin(a) * r * d, r * k, 0, TAU); c.fill(); }
+    c.fillStyle = "rgba(200,120,30,.4)"; for (const [a, d, k] of [[.9, .7, .035], [2.1, .72, .03], [4.2, .72, .032], [5.4, .7, .03]]) { c.beginPath(); c.arc(Math.cos(a) * r * d, Math.sin(a) * r * d, r * k, 0, TAU); c.fill(); }
+    const line = "#8a5a14", lw = Math.max(1.6, r * .035);
+    const chunk = (x, y, rot, draw) => { c.save(); c.translate(x * r, y * r); c.rotate(rot); c.lineJoin = "round"; c.strokeStyle = line; c.lineWidth = lw; draw(); c.restore(); };
+    const wedge = (col, hi) => { const s = r * .29; const g = c.createLinearGradient(0, -s, 0, s); g.addColorStop(0, hi); g.addColorStop(1, col); c.fillStyle = g; c.beginPath(); c.moveTo(-s * 1.05, s * .6); c.lineTo(s * 1.05, s * .6); c.lineTo(s * 1.05, -s * .55); c.closePath(); c.fill(); c.stroke(); return s; };
+    // cheddar (haut droite): jaune avec trous
+    chunk(.46, -.42, -.5, () => { const s = wedge("#ffbf1f", "#ffe36a"); c.fillStyle = "rgba(170,100,10,.55)"; for (const [x, y, k] of [[.35, .15, .13], [.7, -.05, .1], [-.2, .35, .09]]) { c.beginPath(); c.arc(x * s, y * s, k * s, 0, TAU); c.fill(); } });
+    // bleu (haut gauche): clair avec veines bleues
+    chunk(-.46, -.42, .45, () => { const s = wedge("#d6e0f3", "#fbfcff"); c.strokeStyle = "#4d68b8"; c.lineWidth = Math.max(1.4, r * .03); c.lineCap = "round"; for (const [x, y] of [[.2, .1], [.6, -.05], [-.3, .3]]) { c.beginPath(); c.moveTo((x - .12) * s, (y - .08) * s); c.lineTo((x + .14) * s, (y + .1) * s); c.stroke(); } });
+    // mozzarella (bas gauche): boule blanche et feuille de basilic
+    chunk(-.46, .46, 0, () => { const k = r * .23; const g = c.createRadialGradient(-k * .35, -k * .4, k * .1, 0, 0, k * 1.1); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#e9e2cf"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, k, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "#4fb04a"; c.strokeStyle = "#2d7a2c"; c.lineWidth = Math.max(1.2, r * .025); c.beginPath(); c.ellipse(k * .45, -k * .72, k * .42, k * .2, -.5, 0, TAU); c.fill(); c.stroke(); });
+    // mimolette (bas droite): rond orange a croute
+    chunk(.46, .46, 0, () => { const k = r * .23; const g = c.createRadialGradient(-k * .3, -k * .35, k * .1, 0, 0, k * 1.1); g.addColorStop(0, "#ffb85a"); g.addColorStop(1, "#ee7a14"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, k, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = "rgba(138,70,10,.55)"; c.lineWidth = Math.max(1.2, r * .025); c.beginPath(); c.arc(0, 0, k * .72, .3, 2.1); c.stroke(); });
+    gloss(c, r); return [0, .58];
+  },
+  /* calzone dore */ (c, r, t) => {
+    const path = (kx, ky, kb) => { c.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, s = Math.sin(a), x = Math.cos(a) * r * kx, y = s < 0 ? s * r * ky : s * r * kb; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); };
+    c.save(); c.shadowColor = "rgba(255,200,80,.7)"; c.shadowBlur = r * .25;
+    const g = c.createLinearGradient(0, -r, 0, r * .7); g.addColorStop(0, "#ffe08a"); g.addColorStop(.5, "#f0b04a"); g.addColorStop(1, "#c97a28");
+    path(.98, .86, .62); c.fillStyle = g; c.fill(); c.restore();
+    c.strokeStyle = "#8a4e16"; c.lineWidth = Math.max(2, r * .07); c.lineJoin = "round"; path(.98, .86, .62); c.stroke();
+    // bord pince (petits traits)
+    c.strokeStyle = "rgba(138,78,22,.7)"; c.lineWidth = Math.max(1.4, r * .035); c.lineCap = "round";
+    for (let i = 3; i < 62; i += 2) { const a = i / 64 * TAU, s = Math.sin(a), x = Math.cos(a), y = s < 0 ? s * .86 / .98 * 1 : s * .62 / .98; const nx = x * .98, ny = (s < 0 ? s * .86 : s * .62); const l = Math.hypot(nx, ny) || 1; c.beginPath(); c.moveTo(nx * r * .86 / .98 * .98, ny * r * .86 / .98 * .98 + 0); c.lineTo(nx * r * .98 * .985, ny * r * .98 * .985); c.stroke(); }
+    // reflet verni
+    c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = Math.max(2.5, r * .08); c.beginPath(); c.arc(-r * .15, r * .02, r * .72, Math.PI * 1.12, Math.PI * 1.45); c.stroke();
+    // fentes de cuisson
+    c.strokeStyle = "#a8581a"; c.lineWidth = Math.max(2, r * .05); for (const dx of [-.22, 0, .22]) { c.beginPath(); c.moveTo(dx * r, -r * .72 + Math.abs(dx) * r * .5); c.lineTo(dx * r + r * .03, -r * .52 + Math.abs(dx) * r * .5); c.stroke(); }
+    // sauce qui deborde sur le cote
+    c.fillStyle = "#e8493a"; c.strokeStyle = "#a82a1c"; c.lineWidth = Math.max(1.6, r * .045); c.beginPath(); c.moveTo(r * .78, r * .08); c.quadraticCurveTo(r * .98, r * .1, r * .92, r * .26); c.quadraticCurveTo(r * .88, r * .4, r * .78, r * .3); c.quadraticCurveTo(r * .7, r * .2, r * .78, r * .08); c.fill(); c.stroke();
+    // herbes
+    c.fillStyle = "#4fb04a"; for (const [x, y, a] of [[-.55, -.25, .5], [-.48, .25, 2], [.5, -.35, 1.2], [.3, -.55, 2.4]]) { c.save(); c.translate(x * r, y * r); c.rotate(a); c.beginPath(); c.ellipse(0, 0, r * .07, r * .035, 0, 0, TAU); c.fill(); c.restore(); }
+    // vapeur
+    const tt = t == null ? 0 : t;
+    for (let k = 0; k < 3; k++) { const ph = tt * 1.4 + k * 2.1, y = -r * 1.05 - ((ph % 3) / 3) * r * .5; c.globalAlpha = Math.max(0, .75 - ((ph % 3) / 3) * .75); c.fillStyle = "#fff"; c.beginPath(); c.arc((k - 1) * r * .32 + Math.sin(ph * 2) * r * .05, y, r * .11, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    return [.04, .66, 0];
+  },
+  /* pizza geante sur pelle */ (c, r, t) => {
+    // pelle en bois
+    c.save(); c.fillStyle = "#c98b4e"; c.strokeStyle = "#7a4a1c"; c.lineWidth = Math.max(2, r * .05); c.lineJoin = "round";
+    c.beginPath(); c.roundRect(-r * .17, r * .78, r * .34, r * .8, r * .1); c.fill(); c.stroke();
+    c.fillStyle = "#222"; c.beginPath(); c.arc(0, r * 1.45, r * .045, 0, TAU); c.fill(); c.restore();
+    dot(c, 0, 0, r * 1.0, "#c98b4e"); c.strokeStyle = "#7a4a1c"; c.lineWidth = Math.max(2, r * .05); c.beginPath(); c.arc(0, 0, r * 1.0, 0, TAU); c.stroke();
+    c.strokeStyle = "rgba(122,74,28,.35)"; c.lineWidth = 1.5; for (const k of [-.9, -.7, .7, .9]) { c.beginPath(); c.moveTo(k * r, -Math.sqrt(1 - k * k) * r * .9); c.lineTo(k * r, Math.sqrt(1 - k * k) * r * .9); c.stroke(); }
+    c.save(); c.scale(.9, .9); pizza(c, r, false); c.restore();
+    const R = r * .9, nPep = 8;
+    // fines parts: traits de decoupe
+    c.strokeStyle = "rgba(122,60,20,.6)"; c.lineWidth = Math.max(1.5, r * .03); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2; c.beginPath(); c.moveTo(Math.cos(a) * R * .28, Math.sin(a) * R * .28); c.lineTo(Math.cos(a) * R * .93, Math.sin(a) * R * .93); c.stroke(); }
+    // olives noires
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .6, x = Math.cos(a) * R * .74, y = Math.sin(a) * R * .74; dot(c, x, y, R * .06, "#2b2438"); dot(c, x, y, R * .028, "#ffd95f"); }
+    // poivron vert
+    c.strokeStyle = "#3fb83a"; c.lineWidth = Math.max(2, R * .05); c.lineCap = "round"; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 1.1, x = Math.cos(a) * R * .52, y = Math.sin(a) * R * .52; c.beginPath(); c.arc(x, y, R * .06, a, a + 2.4); c.stroke(); }
+    // fromage qui coule sur un bord
+    c.fillStyle = "#ffd95f"; c.strokeStyle = "#d9a81f"; c.lineWidth = Math.max(1.4, r * .03); c.beginPath(); c.moveTo(R * .5, R * .78); c.quadraticCurveTo(R * .62, R * .98, R * .55, R * 1.12); c.quadraticCurveTo(R * .5, R * 1.18, R * .45, R * 1.08); c.quadraticCurveTo(R * .42, R * .95, R * .36, R * .86); c.fill(); c.stroke();
+    // drapeau Italie
+    c.save(); c.translate(0, -r * 1.02); c.strokeStyle = "#7a4a1c"; c.lineWidth = Math.max(2, r * .035); c.beginPath(); c.moveTo(0, r * .04); c.lineTo(0, -r * .3); c.stroke();
+    const w = Math.sin((t == null ? 0 : t) * 5) * r * .03; for (const [i, col] of [[0, "#2e9b4a"], [1, "#fff"], [2, "#d9263a"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(r * .1 * i, -r * .3 + w * i * .3); c.lineTo(r * .1 * (i + 1), -r * .3 + w * (i + 1) * .3 + w * .3); c.lineTo(r * .1 * (i + 1), -r * .16 + w * (i + 1) * .3 + w * .3); c.lineTo(r * .1 * i, -r * .16 + w * i * .3); c.closePath(); c.fill(); }
+    c.restore();
+    return [0, .62];
+  },
+  /* pizza du Chef */ (c, r, t) => {
+    const tt = t == null ? 0 : t, gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "#fff3a0"); g.addColorStop(.45, "#ffd23a"); g.addColorStop(1, "#d8921a"); return g; };
+    // halo arc-en-ciel
+    c.save(); c.globalAlpha = .55; const rb = ["#ff5a7a", "#ffb03a", "#ffe94a", "#5fd35f", "#4aa8ff", "#a06bff"];
+    for (let i = 0; i < 6; i++) { c.strokeStyle = rb[i]; c.lineWidth = Math.max(2, r * .045); c.beginPath(); c.arc(0, 0, r * (1.0 + i * .035), Math.PI * 1.05 + tt * 0.0, Math.PI * 1.95); c.stroke(); } c.restore();
+    c.save(); c.scale(.9, .9); pizza(c, r, true); c.restore();
+    // medaille doree en bas
+    c.save(); c.translate(0, r * .92); c.fillStyle = "#d9263a"; c.strokeStyle = "#7a0f1c"; c.lineWidth = Math.max(1.6, r * .03);
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -r * .06); c.lineTo(s * r * .2, r * .28); c.lineTo(s * r * .08, r * .24); c.lineTo(s * r * .02, r * .3); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = gold(-r * .2, r * .2); c.strokeStyle = "#8a5a0c"; c.lineWidth = Math.max(2, r * .04); c.beginPath(); c.arc(0, 0, r * .2, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = "#fff6c0"; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .05 : r * .12; i ? c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore();
+    // toque de chef
+    c.save(); c.translate(0, -r * .88); c.lineJoin = "round";
+    c.fillStyle = "#fff"; c.strokeStyle = "#b9b2a8"; c.lineWidth = Math.max(2, r * .035);
+    for (const [x, y, k] of [[-.26, -.12, .24], [.26, -.12, .24], [-.13, -.3, .27], [.13, -.3, .27], [0, -.2, .29]]) { c.beginPath(); c.arc(x * r, y * r, k * r, 0, TAU); c.fill(); c.stroke(); }
+    c.beginPath(); c.arc(-.26 * r, -.12 * r, .24 * r, 0, TAU); c.arc(.26 * r, -.12 * r, .24 * r, 0, TAU); c.fillStyle = "#fff"; c.fill();
+    for (const [x, y, k] of [[-.13, -.3, .27], [.13, -.3, .27], [0, -.2, .29]]) { c.beginPath(); c.arc(x * r, y * r, k * r - 1, 0, TAU); c.fill(); }
+    c.fillStyle = "#fafafa"; c.strokeStyle = "#b9b2a8"; c.beginPath(); c.roundRect(-.34 * r, -.02 * r, .68 * r, .2 * r, r * .04); c.fill(); c.stroke();
+    c.strokeStyle = "rgba(185,178,168,.7)"; c.lineWidth = 1.4; for (const x of [-.2, 0, .2]) { c.beginPath(); c.moveTo(x * r, -.2 * r - r * .05); c.lineTo(x * r, -.02 * r); c.stroke(); }
+    c.restore();
+    // etincelles
+    for (let k = 0; k < 5; k++) { const a = tt * 1.1 + k * 1.26, x = Math.cos(a) * r * 1.22, y = Math.sin(a) * r * 1.22, s = r * .1 * (.6 + .4 * Math.sin(tt * 4 + k)); c.fillStyle = k % 2 ? "#fff" : "#fff3a0"; c.beginPath(); for (let i = 0; i < 8; i++) { const aa = i * Math.PI / 4, rr = i % 2 ? s * .3 : s; const px = x + Math.cos(aa) * rr, py = y + Math.sin(aa) * rr; i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.fill(); }
+    return [.02, .66];
+  }
+];
+
+const PZ_INFO = [
+  { n: "Pizza 4 fromages", r: 65, pts: 550, col: "#ffd45a", d: "Cheddar, bleu, mozzarella et mimolette." },
+  { n: "Calzone doré", r: 73, pts: 750, col: "#e8a83e", d: "La pizza pliée, bien dorée." },
+  { n: "Pizza géante", r: 82, pts: 1000, col: "#d9893a", d: "Sur sa pelle, avec le drapeau d'Italie." },
+  { n: "Pizza du Chef", r: 92, pts: 1500, col: "#ffd23a", d: "Le chef-d'œuvre, tout au sommet!" }
+];
+PZ_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(PIZZAS_NEW[i]); });
+/* chaine d'evolution: 0..9 puis 16..19 (les pieces speciales gardent leurs numeros 10 a 15) */
+const FINAL = 19, ROYAL = 9;
+const isChain = t => t <= 9 || t >= 16;
+const nextOf = t => t === 9 ? 16 : t + 1;
+const isBoss = l => l % 5 === 0;
+for (let i = 0; i < 16; i++) TIERS[i].r = Math.round(TIERS[i].r * 1.08 * 10) / 10;   // pieces un peu plus grosses (tablettes)
+NOTES.push(1397, 1480, 1568, 1760, 1976, 2093, 2349, 2637, 2794, 3136);
+
 const isSpec = t => t === 10 || t === 11 || t === 12 || t === 15;
 const isObst = t => t === 13 || t === 14;
 const isTrig = t => t === 10 || t === 11 || t === 15;
