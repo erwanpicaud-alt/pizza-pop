@@ -627,6 +627,8 @@ function squash(b, impact) { b.pv += Math.min(impact * .011, 6); }
 
 /* ============================ PHYSIQUE ============================ */
 let mergePairs = [];
+const FEED_NEED = 6, FEEDS = [];
+const isFeeder = t => t === 8 || t === 9 || (t >= 16 && t <= 18);   // les pizzas (pas la pizza du Chef) mangent les petits ingredients
 const COOL = .25;
 function dust(x, y, n, spread) {
   for (let i = 0; i < n; i++) G.parts.push({ x: x + (Math.random() - .5) * spread, y: y - 2, vx: (Math.random() - .5) * 240, vy: -50 - Math.random() * 90, life: .35, max: .35, col: "rgba(255,240,210,.9)", size: 5 + Math.random() * 4, star: false, g: 120, rot: 0 });
@@ -670,6 +672,7 @@ function physics(dt) {
           if (-vn > 560) sfx.bump(-vn);
         }
         if ((isTrig(a.tier) || isTrig(b.tier)) && a.age > .08 && b.age > .08) SPEC_HITS.push([a, b]);
+        if (a.age > .3 && b.age > .3 && !a.mg && !b.mg) { if (isFeeder(a.tier) && b.tier <= 3) FEEDS.push([a, b]); else if (isFeeder(b.tier) && a.tier <= 3) FEEDS.push([b, a]); }
         if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 22 && b.tier >= 20 && b.tier <= 22) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
       }
     }
@@ -905,7 +908,7 @@ addEventListener("pagehide", saveRun);
 function startGame(from, run) {
   from = typeof from === "number" ? from : 1; run = run && run.balls ? run : null; if (run) from = run.level;
   audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.bonusStart = 0; G.order = null; G.orderT = 5; G.reserve = null; G.lvMax = 0; G.fiesta = 0; G.chefT = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.toasts = []; G.chef = null; G.moodT = 0; G.combo = 0; G.comboT = 0;
-  G.danger = 0; G.rings = []; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
+  G.danger = 0; G.rings = []; G.fly = []; G.rescueT = 0; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
   if (run) {
     G.score = G.disp = run.score; G.base = run.base || 0; G.multT = run.multT || 0;
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next; G.reserve = TIERS[run.res] ? run.res : null;
@@ -982,8 +985,8 @@ function openGuide() {
     if (i === ROYAL) return "2 × Pizza royale → " + TIERS[16].n + ". Le premier gros bonus: +600 points dès qu'elle apparaît!";
     return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
-  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle est grosse, ne la laisse pas encombrer le plat." };
-  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13, 14]]];
+  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle devient royale." };
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
     for (const i of ids) {
@@ -997,7 +1000,7 @@ function openGuide() {
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
-  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i]).length + " / " + TIERS.length + " découverts</b>";
+  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, la pizza devient royale; les autres sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i]).length + " / " + TIERS.length + " découverts</b>";
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1009,7 +1012,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 22";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 23";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1057,7 +1060,7 @@ function update(dt) {
     G.menuT -= dt;
     if (G.menuT <= 0 && G.balls.length < 16) { G.menuT = .45; const t = (Math.random() * 5) | 0; G.balls.push(makeBall(t, L + 40 + Math.random() * (R - L - 80), 120)); }
   }
-  physics(dt); handleSpecials(); startMerges(); advanceMerges(dt);
+  physics(dt); handleSpecials(); handleFeeds(); startMerges(); advanceMerges(dt);
   G.disp += (G.score - G.disp) * Math.min(1, dt * 8);
   if (G.cool > 0) G.cool -= dt;
   if (G.comboT > 0) G.comboT -= dt;
@@ -1076,6 +1079,14 @@ function update(dt) {
     if (b.age > 1.4 && b.y - b.r < DANGER) over = true;
   }
   G.topY = topY;
+  if (G.state === "playing") {
+    G.rescueT = Math.max(0, (G.rescueT || 0) - dt);
+    if (!G.rescueT && topY < DANGER + 65) {
+      const pz = G.balls.filter(b => !b.dead && !b.mg && b.age > 1 && isFeeder(b.tier)).sort((a, b) => b.r - a.r)[0];
+      if (pz) { G.rescueT = 30; deliverPizza(pz); }
+    }
+  }
+  if (G.fly) { for (const f of G.fly) f.age += dt; G.fly = G.fly.filter(f => f.age < .9); }
   if (G.state === "playing" && topY < 1e9) G.lvMax = Math.max(G.lvMax || 0, (FLOOR - topY) / (FLOOR - DANGER));
   if (G.state === "playing") {
     G.danger = over ? Math.min(G.danger + dt, 2.2) : Math.max(G.danger - dt * 2, 0);
@@ -1161,7 +1172,18 @@ function render() {
     c.save(); c.translate(b.x, b.y); c.scale(b.sc * (1 + b.p * .8), b.sc * (1 - b.p));
     if (isSpec(b.tier)) specGlow(c, b.r, G.time);
     idleAnim(c, b.tier, b.r, b.id, b.vx, b.vy, G.time);
-    drawBallFast(c, b.tier, b.r, ballState(b), G.time); c.restore();
+    drawBallFast(c, b.tier, b.r, ballState(b), G.time);
+    if (b.fd && b.fd.length) for (let i = 0; i < FEED_NEED; i++) {
+      const a = Math.PI * (1.12 + i * .15), x = Math.cos(a) * b.r * .66, y = Math.sin(a) * b.r * .66, rr = Math.max(3, b.r * .085);
+      c.beginPath(); c.arc(x, y, rr, 0, TAU);
+      if (i < b.fd.length) { c.fillStyle = TIERS[b.fd[i]].col; c.fill(); c.strokeStyle = "rgba(70,25,10,.85)"; c.lineWidth = 1.6; c.stroke(); }
+      else { c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.4; c.stroke(); }
+    }
+    c.restore();
+  }
+  if (G.fly) for (const f of G.fly) {
+    const a = f.age, k = Math.max(.2, 1 - a * .8);
+    c.save(); c.globalAlpha = Math.max(0, 1 - a / .9); c.translate(f.x + 140 * a, f.y - 260 * a - 420 * a * a); c.scale(k, k); c.rotate(a * 2); drawBallFast(c, f.tier, f.r, CALM, G.time); c.restore();
   }
   // balle tenue
   if (G.state === "playing") {
@@ -1505,6 +1527,30 @@ function ailZap(sp, o) {
   burst(sp.x, sp.y, "#e6d8f2", 24, 300, "star"); G.rings.push({ x: sp.x, y: sp.y, r0: 10, r1: 90, life: .4, max: .4, col: "#fff", w: 6 });
   G.shake = Math.max(G.shake, 6); sfx.zap(); haptic([20, 20, 20]);
   if (G.state === "playing") { pts = Math.round(pts * 1.5); addScore(pts); G.spulse = .4; floatText(sp.x, sp.y - 30, "Hop! " + n + " × " + TIERS[t].n.split(" ")[0] + " +" + pts, "#e9d9ff", 22); }
+}
+function handleFeeds() {
+  if (!FEEDS.length) return; const fs = FEEDS.splice(0);
+  for (const [p, f] of fs) {
+    if (p.dead || f.dead || p.mg || f.mg || G.state !== "playing") continue;
+    f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
+    const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
+    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; sfx.merge(f.tier, 1);
+    if (p.feed >= FEED_NEED) { if (p.tier === 8) evolvePizza(p); else deliverPizza(p); }
+  }
+}
+function evolvePizza(p) {
+  const t = nextOf(p.tier), col = TIERS[t].col;
+  p.tier = t; p.r = TIERS[t].r; p.feed = 0; p.fd = []; p.sc = .55; p.happy = 1.3;
+  burst(p.x, p.y, col, 18, 220, "star"); G.rings.push({ x: p.x, y: p.y, r0: p.r * .6, r1: p.r * 1.9 + 10, life: .4, max: .4, col, w: 5 });
+  sfx.merge(t, 1); if (!G.discovered.has(t)) { G.discovered.add(t); saveProgress(); sfx.discover(); }
+  addScore(TIERS[t].pts); toast("Elle a bien mangé: " + TIERS[t].n + "!", "#ffe27a");
+  if (t === ROYAL) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto!", true, "love"); addScore(600); confetti(40); sfx.cook(); G.shake = 12; }
+}
+function deliverPizza(p) {
+  const bonus = TIERS[p.tier].pts + 800;
+  p.dead = true; (G.fly = G.fly || []).push({ tier: p.tier, x: p.x, y: p.y, r: p.r, age: 0 });
+  burst(p.x, p.y, TIERS[p.tier].col, 20, 260, "star"); confetti(24); addScore(bonus); sfx.win();
+  toast("Livraison! +" + bonus, "#ffe27a"); chefSay("Consegna!", true, "happy"); haptic(20);
 }
 function handleSpecials() {
   if (!SPEC_HITS.length) return; const hits = SPEC_HITS.splice(0);
