@@ -44,6 +44,8 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 .grow b{display:block;font-size:1.05em;color:#fff2dc}
 .grow span{display:block;opacity:.9;line-height:1.2;color:#ffe9cf;font-size:.92em}
 .grow.lock{opacity:.5}
+.grow .emo{font-size:2.1em;flex:none;width:1.5em;text-align:center;line-height:1}
+.glist h3.first{margin-top:.1em}
 .cell.lock{opacity:.55}
 .cell .dsc{font-size:.72em;opacity:.8;line-height:1.1;max-width:7em}
 #mute{position:absolute;top:3.3%;right:3%;width:2.3em;height:2.3em;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -77,6 +79,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
     <button class="big" id="btn-resume" style="display:none">Reprendre</button>
     <button class="big" id="btn-play">Jouer</button>
     <button class="big sec" id="btn-levels" style="display:none">Choisir un niveau</button>
+    <button class="big sec" id="btn-how">Comment jouer</button>
   </div>
 
   <div class="ov" id="ov-level">
@@ -90,7 +93,14 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
     <h2>Les ingrédients</h2>
     <p style="font-size:.85em" id="guide-intro">Fais se toucher deux ingrédients identiques: ils fusionnent en celui d'après.</p>
     <div class="glist" id="guide-grid"></div>
+    <button class="big sec" id="btn-guide-how">Comment jouer</button>
     <button class="big" id="btn-guide-close">Fermer</button>
+  </div>
+
+  <div class="ov" id="ov-how">
+    <h2>Comment jouer</h2>
+    <div class="glist" id="how-list" style="max-height:70%"></div>
+    <button class="big" id="btn-how-close">Fermer</button>
   </div>
 
   <div class="ov" id="ov-levels">
@@ -768,6 +778,7 @@ function finishMerge(a, b) {
   sfx.merge(t, combo); if (joker) sfx.joker(); if (isNew && playing) sfx.discover();
   if (t >= 7 && t !== ROYAL && playing) { mascotMood("happy", 1.2); if (t >= 17 && t !== FINAL) chefSay("Mamma mia!", true, "wow"); }
   if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
+  if (t === 8 && playing) tip("pizza", "Les pizzas mangent les petits ingrédients!");
   if (t === FINAL) { nb.dead = true; chefSay("Bravissimo!", true, "love"); cook(x, y); return; }
   haptic(t >= 5 ? 18 : 8);
   if (playing) {
@@ -967,7 +978,7 @@ function startGame(from, run) {
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next; G.reserve = TIERS[run.res] ? run.res : null; G.delivLv = run.dl || 0; G.chp = run.cp || 0; G.deliv = run.dt || 0;
     for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
     toast("On reprend!");
-  } else if (from > 1) { toast("Niveau " + G.level + " · " + BGS[(G.level - 1) % BGS.length].name, "#ffe9b0"); if (isBoss(from)) toast(chToast(from), "#ff9a8a"); }
+  } else if (from > 1) { toast("Niveau " + G.level + " · " + BGS[(G.level - 1) % BGS.length].name, "#ffe9b0"); if (isBoss(from)) { toast(chToast(from), "#ff9a8a"); tip("boss", "Tous les 5 niveaux: un défi spécial!"); } else if (from === 2) tip("reserve", "RÉSERVE garde une pièce de côté"); }
 }
 function swapReserve() {
   if (G.state !== "playing") return;
@@ -1016,7 +1027,8 @@ function nextLevel() {
   G.level++; G.delivLv = 0; G.chp = 0; saveProgress(); G.combo = 0; G.danger = 0; setLevelGeometry(); carryOver(); newPieces(); G.state = "playing"; show(null); G.base = G.base || 0; saveRun();
   const nm = BGS[(G.level - 1) % BGS.length].name;
   toast("Niveau " + G.level + " · " + nm, "#ffe9b0");
-  if (isBoss(G.level)) { toast(chToast(G.level), "#ff9a8a"); sfx.warn(1); }
+  if (isBoss(G.level)) { toast(chToast(G.level), "#ff9a8a"); sfx.warn(1); tip("boss", "Tous les 5 niveaux: un défi spécial!"); }
+  else if (G.level === 2) tip("reserve", "RÉSERVE garde une pièce de côté");
 }
 function gameOver() {
   G.state = "over"; sfx.lose(); musicStop();
@@ -1028,6 +1040,35 @@ function gameOver() {
   document.getElementById("go-score").textContent = G.score + " pts";
   document.getElementById("go-best").textContent = "Niveau " + G.level + " · Meilleur score: " + G.best;
   setTimeout(() => { if (G.state === "over") show("ov-over"); }, 600);
+}
+
+/* ---------- comment jouer + astuces ---------- */
+const HOW = [
+  ["Le but", [["🎯", "Remplis la barre d'objectif", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin."], ["⚠️", "Ne laisse pas le plat déborder", "Si la pile dépasse la ligne limite, c'est perdu."]]],
+  ["Les bases", [["👆", "Lâcher une pièce", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace)."], ["✨", "Fusionner", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'à la pizza, la royale, les pizzas géantes et la Pizza du Chef."], ["🔥", "Combos", "Enchaîne les fusions vite: les points se multiplient."]]],
+  ["Les pizzas", [["🍕", "Elles mangent", "Une pizza avale les petits ingrédients qui la touchent (olives, basilics, tomates, champignons). Quand elle est pleine, elle grandit."], ["🚚", "Les livraisons", "Une pizza géante pleine est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO en livre une pour te dépanner (elle ne compte pas dans tes livraisons)."]]],
+  ["Les extras", [["📦", "La réserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté."], ["🌶️", "Pièces spéciales", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place."], ["🔥", "Coup de feu", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une pizza géante ou un gros combo."], ["🏅", "Trophées", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients."]]]
+];
+let howReturn = null;
+function openHow() {
+  const cur = document.querySelector(".ov.show"); howReturn = cur ? cur.id : "ov-menu";
+  const list = document.getElementById("how-list"); list.innerHTML = "";
+  HOW.forEach(([title, rows], i) => {
+    const h = document.createElement("h3"); h.textContent = title; if (!i) h.className = "first"; list.appendChild(h);
+    for (const [em, t, d] of rows) { const r = document.createElement("div"); r.className = "grow"; r.innerHTML = '<div class="emo">' + em + '</div><div><b>' + t + '</b><span>' + d + '</span></div>'; list.appendChild(r); }
+  });
+  list.scrollTop = 0; G.paused = true; show("ov-how");
+}
+function closeHow() { G.paused = howReturn === "ov-guide" ? true : false; show(howReturn); }
+document.getElementById("btn-how").onclick = () => { audio(); openHow(); };
+document.getElementById("btn-guide-how").onclick = openHow;
+document.getElementById("btn-how-close").onclick = closeHow;
+let seenTips = {};
+try { seenTips = JSON.parse(localStorage.getItem("pizzapop_tips") || "{}") || {}; } catch (e) {}
+function tip(key, txt) {
+  if (seenTips[key] || G.state !== "playing") return; seenTips[key] = 1;
+  try { localStorage.setItem("pizzapop_tips", JSON.stringify(seenTips)); } catch (e) {}
+  if (!G.toasts) G.toasts = []; G.toasts.push({ txt: "💡 " + txt, col: "#bfe8ff", age: 0, life: 3.6 }); while (G.toasts.length > 3) G.toasts.splice(1, 1);
 }
 let guideReturn = null;
 function openGuide() {
@@ -1053,7 +1094,7 @@ function openGuide() {
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
-  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, une pizza ou une royale grandit; les pizzas géantes pleines sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une (elle ne compte pas). Tous les 5 niveaux, un « coup de feu » te lance un défi: livrer des pizzas pleines, créer un ingrédient précis, une pizza géante ou un gros combo. Médailles à 10, 50 et 100 pizzas livrées.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i] && ![14, 15, 20].includes(i)).length + " / " + (TIERS.length - 3) + " découverts</b>";
+  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après. Les règles complètes sont dans « Comment jouer ».<br><b>Album: " + [...G.discovered].filter(i => TIERS[i] && ![14, 15, 20].includes(i)).length + " / " + (TIERS.length - 3) + " découverts</b>";
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1065,7 +1106,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 34";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 35";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1589,7 +1630,7 @@ function handleFeeds() {
     if (p.dead || f.dead || p.mg || f.mg || G.state !== "playing") continue;
     f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
     const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
-    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; p.love = 1.2; sfx.merge(f.tier, 1);
+    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; p.love = 1.2; tip("feed", "Quand elle est pleine, elle grandit!"); sfx.merge(f.tier, 1);
     if (p.feed >= feedNeed()) { if (p.tier === 8 || (p.tier === 9 && !(isBoss(G.level) && chType(G.level) === "deliv"))) evolvePizza(p); else deliverPizza(p, false); }
   }
 }
