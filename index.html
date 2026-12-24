@@ -55,6 +55,19 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 .cell.lock{opacity:.55}
 .cell .dsc{font-size:.72em;opacity:.8;line-height:1.1;max-width:7em}
 #mute{position:absolute;top:3.3%;right:3%;width:2.3em;height:2.3em;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ---- accueil: textes kawaii (variantes) ---- */
+#ov-menu .how,#ov-menu .kb,#ov-menu .stats{font-family:"Baloo 2","Fredoka","Arial Rounded MT Bold",sans-serif}
+#ov-menu .kb,#ov-menu .stats{display:inline-block;margin:0;padding:.15em .9em;border-radius:2em;background:rgba(255,255,255,.14);font-weight:600;font-size:.8em;line-height:1.25;color:#ffe9cf;max-width:21em}
+#ov-menu .how div{font-weight:700;font-size:.9em;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.35em;padding:.6em .35em .7em}
+#ov-menu .how b{display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;font-size:1.45em;line-height:1;margin:0}
+/* cartes de l'accueil: creme et pastilles couleur */
+#ov-menu .how div{border-radius:1.2em;border:.14em solid #fff;box-shadow:0 .15em 0 rgba(0,0,0,.2);background:linear-gradient(#fffaf0,#ffeccc);color:#6b3a2a}
+#ov-menu .how b{background:#fff;box-shadow:0 .08em 0 rgba(0,0,0,.12)}
+#ov-menu .how div:nth-child(1) b{background:#ffc2d6}
+#ov-menu .how div:nth-child(2) b{background:#ffe08a}
+#ov-menu .how div:nth-child(3) b{background:#b5ecc6}
+@media (hover:none) and (pointer:coarse){#ov-menu .kb{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b1a12">
@@ -80,8 +93,8 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
       <div><b>✨</b>Deux identiques fusionnent</div>
       <div><b>⚠️</b>Ne laisse pas le plat déborder</div>
     </div>
-    <p style="font-size:.78em;opacity:.8">Clavier: ← → et espace · 📖 les ingrédients · 🔊 musique et sons</p>
-    <p id="menu-stats" style="font-size:.85em;opacity:.9"></p>
+    <p class="kb">Clavier: ← → et espace · 📖 les ingrédients · 🔊 musique et sons</p>
+    <p id="menu-stats" class="stats"></p>
     <button class="big" id="btn-resume" style="display:none">Reprendre</button>
     <button class="big" id="btn-play">Jouer</button>
     <button class="big sec" id="btn-levels" style="display:none">Choisir un niveau</button>
@@ -1252,7 +1265,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 41";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 42";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
