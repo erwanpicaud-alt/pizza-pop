@@ -304,9 +304,11 @@ const T1 = {
     const bar = ((i / 6) | 0) % 16, s = i % 6, c = CHA[this.prog[bar]];
     if (s === 0) I.bass(E, t, F(c[0]), sd * 2.2, .34);
     if (s === 3) I.bass(E, t, F(c[0]) * 1.5, sd * 2, .28);
-    if (s === 1 || s === 2 || s === 4 || s === 5) I.stab(E, t, c[1].map(F), sd * .85, .05);
-    if (s === 0 || s === 3) I.noise(E, t, .05, .05, "highpass", 6500); else I.noise(E, t, .03, .022, "highpass", 8000);
-    const ev = this.mel[i % 96]; if (ev) for (let k = 0; k < ev.len; k++) I.pluck(E, t + k * sd, ev.f, sd * .95, k ? .1 : .16);
+    const calm = E.mood === "calm", tense = E.mood === "tense", fi = E.mood === "fiesta";
+    if (!calm && (s === 1 || s === 2 || s === 4 || s === 5)) I.stab(E, t, c[1].map(F), sd * .85, .05);
+    if (!calm) { if (s === 0 || s === 3) I.noise(E, t, .05, fi ? .07 : .05, "highpass", 6500); else I.noise(E, t, .03, fi ? .04 : .022, "highpass", 8000); }
+    if (tense) I.wood(E, t, .04);
+    const ev = this.mel[i % 96]; if (ev) { for (let k = 0; k < ev.len; k++) I.pluck(E, t + k * sd, ev.f, sd * .95, k ? .1 : .16); if (fi) I.bell(E, t, ev.f * 2, sd * 1.6, .05); }
   }
 };
 
@@ -322,9 +324,11 @@ const T2 = {
     if (s === 0 || s === 4) I.bass(E, t, F(c[0]), sd * 2.4, .36);
     if (s === 3 || s === 7) I.bass(E, t, F(c[0]) * 1.5, sd * 1.6, .3);
     if (s === 2 || s === 5) I.soft(E, t, c[1].map(F), sd * 1.8, .05);
-    if (s === 0 || s === 3 || s === 6) I.wood(E, t, .05);
-    I.noise(E, t, .035, s % 2 ? .02 : .035, "highpass", 8500);
-    const ev = this.mel[i % 64]; if (ev) I.whistle(E, t, ev.f, sd * (ev.len - .15), .17);
+    const calm = E.mood === "calm", tense = E.mood === "tense", fi = E.mood === "fiesta";
+    if (!calm && (s === 0 || s === 3 || s === 6)) I.wood(E, t, .05);
+    if (tense && s % 2 === 0) I.wood(E, t, .035);
+    if (!calm) I.noise(E, t, .035, s % 2 ? .02 : .035, "highpass", 8500);
+    const ev = this.mel[i % 64]; if (ev) { I.whistle(E, t, ev.f, sd * (ev.len - .15), .17); if (fi) I.bell(E, t, ev.f * 2, sd * 1.5, .05); }
   }
 };
 
@@ -338,25 +342,42 @@ const T3 = {
   play(E, i, t, sd) {
     const bar = ((i / 8) | 0) % 8, s = i % 8, c = CHC[this.prog[bar]], r = F(c[0]);
     I.bassPulse(E, t, s % 2 ? r * 2 : r, sd * .8, .3);
-    if (s === 0 || s === 4 || s === 6 && bar % 2) I.kick(E, t, .42);
-    if (s === 2 || s === 6) I.noise(E, t, .09, .07, "bandpass", 1900);
-    I.noise(E, t, .03, s % 2 ? .03 : .018, "highpass", 8800);
+    const calm = E.mood === "calm", tense = E.mood === "tense", fi = E.mood === "fiesta";
+    if (!calm && (s === 0 || s === 4 || s === 6 && bar % 2)) I.kick(E, t, .42);
+    if (!calm && (s === 2 || s === 6)) I.noise(E, t, .09, fi ? .1 : .07, "bandpass", 1900);
+    if (!calm) I.noise(E, t, .03, s % 2 ? .03 : .018, "highpass", 8800);
+    if (tense) I.wood(E, t, .035);
     if (s === 0 || s === 4) I.soft(E, t, c[1].map(F), sd * 3.4, .035);
-    const ev = this.mel[i % 64]; if (ev) { I.pop(E, t, ev.f, sd * (ev.len * .9 + .1), .15); I.bell(E, t, ev.f * 2, sd * 1.8, .045); }
+    const ev = this.mel[i % 64]; if (ev) { I.pop(E, t, ev.f, sd * (ev.len * .9 + .1), .15); I.bell(E, t, ev.f * 2, sd * 1.8, fi ? .08 : .045); }
   }
 };
 const THEMES = [T1, T2, T3];
-return { THEMES };
+function fanfare(E, kind) {
+  const t = E.ctx.currentTime + .02, C = ["C4", "E4", "G4", "C5"].map(F);
+  if (kind === "win") { I.kick(E, t, .5); I.kick(E, t + .27, .5); I.stab(E, t + .27, C, .8, .09); I.stab(E, t + .27, [F("C5"), F("G5")], .8, .05); }
+  else { I.stab(E, t, ["G4", "B4", "D5"].map(F), .12, .08); I.stab(E, t + .14, C, .6, .09); I.kick(E, t, .4); for (let k = 0; k < 6; k++) I.noise(E, t + k * .055, .04, .05, "highpass", 7500); [F("C6"), F("E6"), F("G6"), F("C7")].forEach((f, k) => I.bell(E, t + .14 + k * .07, f, .5, .07)); }
+}
+return { THEMES, fanfare };
 })();
-const MUS = { playing: false, step: 0, nextT: 0, timer: null, th: null, lv: 0, E: null };
+const MUS = { playing: false, step: 0, nextT: 0, timer: null, th: null, lv: 0, E: null, mood: "calm" };
+const MOOD_SPEED = { calm: .9, play: 1, tense: 1.2, fiesta: 1.1 };
+function musicMood() {
+  if (!G || G.state !== "playing") return "calm";
+  if (G.multT > 0) return "fiesta";
+  const y = G.topY; if (typeof y === "number") { if (y < DANGER + 80) return "tense"; if (y < DANGER + 130 && MUS.mood === "tense") return "tense"; }
+  return "play";
+}
+function musicFanfare(kind) { if (!ac || muted) return; if (!MUS.F) MUS.F = { ctx: ac, master: master, send: wetBus, nb: noiseBuf }; try { MUSIC.fanfare(MUS.F, kind); } catch (e) {} }
 function musicTheme() { const L = Math.max(1, (G && G.level) || 1); return MUSIC.THEMES[(L - 1) % MUSIC.THEMES.length]; }
 function musicTick() {
   if (!ac || ac.state !== "running") return;
   if (MUS.nextT < ac.currentTime) MUS.nextT = ac.currentTime + .05;
   const lv = Math.max(1, (G && G.level) || 1);
   if (lv !== MUS.lv) { MUS.lv = lv; const nt = musicTheme(); if (nt !== MUS.th) { MUS.th = nt; MUS.step = 0; MUS.nextT = ac.currentTime + .12; } }
+  const md = musicMood(); if (md !== MUS.mood) { if (md === "fiesta") musicFanfare("fiesta"); MUS.mood = md; }
+  MUS.E.mood = MUS.mood;
   while (MUS.nextT < ac.currentTime + .22) {
-    const th = MUS.th, sd = 60 / th.bpm / th.sps, total = th.spb * th.prog.length;
+    const th = MUS.th, sd = 60 / th.bpm / th.sps / MOOD_SPEED[MUS.mood], total = th.spb * th.prog.length;
     th.play.call(th, MUS.E, MUS.step % total, MUS.nextT, sd); MUS.nextT += sd; MUS.step++;
   }
 }
@@ -1058,7 +1079,7 @@ function drop() {
   G.balls.push(b); sfx.drop(G.heldTier); G.heldTier = G.nextTier; G.nextTier = randPiece(G.heldTier); G.cool = COOL; G.pulse = .35; runTimer = 1;
 }
 function levelComplete() {
-  G.state = "levelup"; sfx.win(); confetti(90); if (isBoss(G.level)) G.score = Math.max(G.score, goalFor(G.level));
+  G.state = "levelup"; sfx.win(); musicFanfare("win"); confetti(90); if (isBoss(G.level)) G.score = Math.max(G.score, goalFor(G.level));
   const next = G.level + 1;
   const stars = (G.lvMax || 0) < .55 ? 3 : (G.lvMax || 0) < .8 ? 2 : 1;
   if (!savedStars[G.level] || savedStars[G.level] < stars) { savedStars[G.level] = stars; try { localStorage.setItem("pizzapop_stars", JSON.stringify(savedStars)); } catch (e) {} }
@@ -1200,7 +1221,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 37";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 38";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
