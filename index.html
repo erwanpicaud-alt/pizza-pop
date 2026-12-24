@@ -1031,7 +1031,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 29";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 30";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1271,6 +1271,7 @@ function drawHUD(c) {
   // niveau
   const lg = c.createLinearGradient(0, 18, 0, 48); lg.addColorStop(0, "#ffd37a"); lg.addColorStop(1, "#ff9d3a"); if (isBoss(G.level)) { lg.addColorStop(0, "#ff9a8a"); lg.addColorStop(1, "#e8453c"); } c.fillStyle = lg; rrect(c, W / 2 - 52, 18, 104, 30, 15); c.fill(); c.strokeStyle = "rgba(122,45,18,.5)"; c.lineWidth = 2; c.stroke();
   c.fillStyle = "#7a2d12"; c.font = "800 16px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText((isBoss(G.level) ? "🔥 Niveau " : "Niveau ") + G.level, W / 2, 33);
+  if (!(G.multT > 0)) { c.save(); c.font = "600 11px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillStyle = "rgba(255,233,176,.92)"; c.fillText(BGS[(G.level - 1) % BGS.length].name, W / 2 - 22, 65); c.restore(); }
   if (G.multT > 0) { c.save(); c.globalAlpha = Math.min(1, G.multT / .5); const pg = c.createLinearGradient(0, 54, 0, 74); pg.addColorStop(0, "#fff2a0"); pg.addColorStop(1, "#ffc233"); c.fillStyle = pg; rrect(c, W / 2 - 50, 53, 100, 22, 11); c.fill(); c.fillStyle = "#7a2d12"; c.font = "800 13px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.fillText("Fiesta ×2 · " + Math.ceil(G.multT) + "s", W / 2, 65); c.restore(); }
   // prochain
   c.font = "700 11px 'Fredoka','Trebuchet MS',sans-serif"; c.fillStyle = "#ffcf9a"; c.fillText("SUIVANT", W - 140, 24);
