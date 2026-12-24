@@ -751,7 +751,7 @@ function finishMerge(a, b) {
   if (playing) {
     const pts = TIERS[t].pts * combo; addScore(pts); G.spulse = .35;
     floatText(x, y - nb.r * .6, "+" + pts, "#fff", 18);
-    if (combo > 1) floatText(x, y - nb.r - 18, "Combo x" + combo + "!", combo > 3 ? "#ff9d4d" : "#ffd45e", 19);
+    if (combo > 1) G.bigCombo = { n: combo, x: Math.max(95, Math.min(W - 95, x)), y: Math.max(235, y - nb.r - 30), t0: G.time };
     if (isNew) { floatText(W / 2, 168, "Nouveau: " + TIERS[t].n + "!", "#a6ff9d", 26); burst(W / 2, 168, "#a6ff9d", 16, 200, "star"); }
   }
   if (t >= 5) G.shake = Math.max(G.shake, 4 + Math.min(t, 12));
@@ -863,6 +863,18 @@ function chefSay(txt, force, mood) {
   G.chefT = 4; G.chef = { txt, age: 0, life: 2.2 }; mascotMood(mood || "happy", 2.2);
 }
 /* Pizza YOLO: la petite mascotte en haut a gauche */
+function drawBigCombo(c) {
+  const k = G.bigCombo; if (!k || G.state !== "playing") return;
+  const age = G.time - k.t0, life = 1.15; if (age > life) { G.bigCombo = null; return; }
+  const n = k.n, pop = age < .16 ? .55 + 1.1 * (age / .16) : age < .3 ? 1.65 - 0.65 * ((age - .16) / .14) : 1, a = Math.min(1, (life - age) / .35);
+  const col = n >= 6 ? "#ff3d6e" : n >= 4 ? "#ff7a1f" : n >= 3 ? "#ffb21f" : "#4aa3ff", sz = 34 + Math.min(n, 8) * 5;
+  c.save(); c.globalAlpha = a; c.translate(k.x, k.y - age * 34); c.scale(pop, pop); c.rotate(-.1 + Math.sin(age * 14) * .03 * (1 - age));
+  c.font = "700 " + sz + "px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  const txt = "×" + n; c.lineWidth = 12; c.strokeStyle = "#5a2a10"; c.strokeText(txt, 0, 0); c.lineWidth = 7; c.strokeStyle = col; c.strokeText(txt, 0, 0);
+  c.fillStyle = "#fff"; c.fillText(txt, 0, 0);
+  if (n >= 4) { c.font = "700 " + Math.round(sz * .38) + "px 'Fredoka','Trebuchet MS',sans-serif"; c.lineWidth = 6; c.strokeStyle = "#5a2a10"; const w = n >= 6 ? "Incredibile!" : "Combo!"; c.strokeText(w, 0, sz * .62); c.fillStyle = "#ffe9b0"; c.fillText(w, 0, sz * .62); }
+  c.restore();
+}
 function drawMascot(c) {
   if (G.state !== "playing") return;
   const tr = TIERS[G.heldTier] ? TIERS[G.heldTier].r : 20, hx = clampX(G.x, tr), tgt = (hx - tr < 100) ? .22 : 1;
@@ -1031,7 +1043,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 32";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 33";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1247,7 +1259,7 @@ function render() {
     c.globalAlpha = Math.min(1, t.life / .35); c.save(); c.translate(t.x, t.y); c.scale(sc, sc); textO(c, t.txt, 0, 0, t.size, t.col); c.restore();
   }
   c.globalAlpha = 1;
-  drawMascot(c); drawToast(c);
+  drawBigCombo(c); drawMascot(c); drawToast(c);
   c.restore();
 
   if (G.danger > 0) {
