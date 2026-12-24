@@ -79,7 +79,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
     <button class="big" id="btn-resume" style="display:none">Reprendre</button>
     <button class="big" id="btn-play">Jouer</button>
     <button class="big sec" id="btn-levels" style="display:none">Choisir un niveau</button>
-    <button class="big sec" id="btn-how">Comment jouer</button>
+    <div style="display:flex;gap:.6em"><button class="big sec" id="btn-how">Comment jouer</button><button class="big sec" id="btn-trophy">Mes trophées</button></div>
   </div>
 
   <div class="ov" id="ov-level">
@@ -95,6 +95,12 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
     <div class="glist" id="guide-grid"></div>
     <button class="big sec" id="btn-guide-how">Comment jouer</button>
     <button class="big" id="btn-guide-close">Fermer</button>
+  </div>
+
+  <div class="ov" id="ov-trophy">
+    <h2>Mes trophées</h2>
+    <div class="glist" id="trophy-list" style="max-height:70%"></div>
+    <button class="big" id="btn-trophy-close">Fermer</button>
   </div>
 
   <div class="ov" id="ov-how">
@@ -1070,6 +1076,36 @@ function tip(key, txt) {
   try { localStorage.setItem("pizzapop_tips", JSON.stringify(seenTips)); } catch (e) {}
   if (!G.toasts) G.toasts = []; G.toasts.push({ txt: "💡 " + txt, col: "#bfe8ff", age: 0, life: 3.6 }); while (G.toasts.length > 3) G.toasts.splice(1, 1);
 }
+
+/* ---------- mes trophees ---------- */
+const ALBUM = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 21, 22];
+let trophyReturn = null;
+function openTrophy() {
+  const cur = document.querySelector(".ov.show"); trophyReturn = cur ? cur.id : "ov-menu";
+  const list = document.getElementById("trophy-list"); list.innerHTML = "";
+  const row = (em, t, d, lock) => { const r = document.createElement("div"); r.className = "grow" + (lock ? " lock" : ""); r.innerHTML = '<div class="emo">' + em + '</div><div><b>' + t + '</b><span>' + d + '</span></div>'; list.appendChild(r); };
+  const h = (t, first) => { const e = document.createElement("h3"); e.textContent = t; if (first) e.className = "first"; list.appendChild(e); };
+  h("Records", true);
+  row("🏆", "Niveau le plus haut: " + savedLevel, G.best > 0 ? "Meilleur score: " + G.best : "Joue une partie pour battre ton record!");
+  h("Médailles de livraison");
+  row("🚚", savedDeliv + " pizzas livrées", medalLv() < MEDALS.length ? "Prochaine médaille: " + MEDALS[medalLv()][0] + " livraisons" : "Toutes les médailles sont à toi!");
+  MEDALS.forEach((m, i) => row(m[2], "Médaille " + (m[1] === "bronze" ? "de bronze" : m[1] === "argent" ? "d'argent" : "d'or"), m[0] + " pizzas livrées", medalLv() <= i));
+  h("Étoiles");
+  const vals = Object.values(savedStars), total = vals.reduce((a, b) => a + b, 0), three = vals.filter(v => v >= 3).length;
+  row("⭐", total + " étoiles", three + " niveau" + (three > 1 ? "x" : "") + " à 3 étoiles. Garde la pile bien basse pour en gagner 3!");
+  h("Album des ingrédients: " + ALBUM.filter(i => G.discovered.has(i)).length + " / " + ALBUM.length);
+  const grid = document.createElement("div"); grid.className = "grid"; grid.style.maxWidth = "100%";
+  for (const i of ALBUM) {
+    const ok = G.discovered.has(i), cell = document.createElement("div"); cell.className = "cell" + (ok ? "" : " lock");
+    const cn = document.createElement("canvas"); cn.width = cn.height = 120; const g = cn.getContext("2d"); g.translate(60, 64); g.scale(44 / TIERS[i].r, 44 / TIERS[i].r);
+    if (!ok) g.filter = "grayscale(1) brightness(.6)"; drawBall(g, i, TIERS[i].r, CALM, 0); cell.appendChild(cn); grid.appendChild(cell);
+  }
+  list.appendChild(grid);
+  list.scrollTop = 0; G.paused = true; show("ov-trophy");
+}
+function closeTrophy() { G.paused = trophyReturn === "ov-guide"; show(trophyReturn); }
+document.getElementById("btn-trophy").onclick = () => { audio(); openTrophy(); };
+document.getElementById("btn-trophy-close").onclick = closeTrophy;
 let guideReturn = null;
 function openGuide() {
   guideReturn = document.querySelector(".ov.show") ? document.querySelector(".ov.show").id : null;
@@ -1094,7 +1130,7 @@ function openGuide() {
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
-  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après. Les règles complètes sont dans « Comment jouer ».<br><b>Album: " + [...G.discovered].filter(i => TIERS[i] && ![14, 15, 20].includes(i)).length + " / " + (TIERS.length - 3) + " découverts</b>";
+  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après. Les règles complètes sont dans « Comment jouer ».<br><b>Album: " + ALBUM.filter(i => G.discovered.has(i)).length + " / " + ALBUM.length + " découverts</b>";
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1106,7 +1142,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 35";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 36";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
