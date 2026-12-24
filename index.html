@@ -116,7 +116,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 const W = 440, H = 760;
 const TRAY_TOP = 195, FLOOR = 690, SPAWN_Y = 140;
 let DANGER = 215;
-const dangerFor = l => Math.min(250, 215 + 10 * (l - 1));   // ligne limite haute, elle bouge a peine
+const dangerFor = l => Math.min(300, Math.min(250, 215 + 10 * (l - 1)) + 2.5 * Math.max(0, l - 5));   // ligne limite haute, elle bouge a peine
 const TAU = Math.PI * 2;
 
 const TIERS = [
@@ -134,9 +134,9 @@ const TIERS = [
 const TOP = TIERS.length - 1;
 const GOALS = [3000, 7500, 20000, 32000, 48000];
 const goalFor = l => l <= 5 ? GOALS[l - 1] : 48000 + 15000 * (l - 5) + 1500 * (l - 5) * (l - 4);
-const trayWidth = l => Math.max(335, 380 - 9 * (l - 1)) - (l % 5 === 0 ? 24 : 0);
-const maxSpawn = l => l >= 16 ? 6 : [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
-const flatten = l => l < 3 ? .1 + (l - 1) * .15 : Math.min(.85, .55 + (l - 3) * .1);
+const trayWidth = l => Math.max(305, l <= 6 ? 380 - 9 * (l - 1) : 335 - 1.1 * (l - 6)) - (l % 5 === 0 ? 24 : 0);
+const maxSpawn = l => l >= 30 ? 7 : l >= 16 ? 6 : [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
+const flatten = l => l < 3 ? .1 + (l - 1) * .15 : l < 8 ? .55 + (l - 3) * .1 : Math.min(1, .85 + (l - 8) * .006);
 let RAINK = 1;
 const rainEvery = l => l < 4 ? 1e9 : 60;   // un petit cadeau (petite piece) par minute, plus de pluie de pieces
 const PRAISE = ["Miam!", "Délicieux!", "Bellissimo!", "Magnifique!", "Buonissimo!"];
@@ -627,7 +627,7 @@ function squash(b, impact) { b.pv += Math.min(impact * .011, 6); }
 
 /* ============================ PHYSIQUE ============================ */
 let mergePairs = [];
-const FEED_NEED = 6, FEEDS = [];
+const feedNeed = () => G.level < 10 ? 6 : G.level < 20 ? 7 : 8, FEEDS = [];
 const isFeeder = t => t === 8 || t === 9 || (t >= 16 && t <= 18);   // les pizzas (pas la pizza du Chef) mangent les petits ingredients
 const COOL = .25;
 function dust(x, y, n, spread) {
@@ -1031,7 +1031,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 31";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 32";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1100,9 +1100,9 @@ function update(dt) {
   G.topY = topY;
   if (G.state === "playing") {
     G.rescueT = Math.max(0, (G.rescueT || 0) - dt);
-    if (!G.rescueT && topY < DANGER + 65) {
+    if (!G.rescueT && topY < DANGER + Math.max(30, 65 - Math.max(0, G.level - 8))) {
       const pz = G.balls.filter(b => !b.dead && !b.mg && b.age > 1 && isFeeder(b.tier)).sort((a, b) => b.r - a.r)[0];
-      if (pz) { G.rescueT = 30; deliverPizza(pz, true); }
+      if (pz) { G.rescueT = Math.min(90, 30 + 2 * (G.level - 1)); deliverPizza(pz, true); }
     }
   }
   if (G.fly) { for (const f of G.fly) f.age += dt; G.fly = G.fly.filter(f => f.age < .9); }
@@ -1192,8 +1192,8 @@ function render() {
     if (isSpec(b.tier)) specGlow(c, b.r, G.time);
     idleAnim(c, b.tier, b.r, b.id, b.vx, b.vy, G.time);
     drawBallFast(c, b.tier, b.r, ballState(b), G.time);
-    if (b.fd && b.fd.length) for (let i = 0; i < FEED_NEED; i++) {
-      const a = Math.PI * (1.12 + i * .15), x = Math.cos(a) * b.r * .66, y = Math.sin(a) * b.r * .66, rr = Math.max(3, b.r * .085);
+    if (b.fd && b.fd.length) for (let i = 0, fn = feedNeed(); i < fn; i++) {
+      const a = Math.PI * (1.12 + i * (.75 / (fn - 1))), x = Math.cos(a) * b.r * .66, y = Math.sin(a) * b.r * .66, rr = Math.max(3, b.r * .085);
       c.beginPath(); c.arc(x, y, rr, 0, TAU);
       if (i < b.fd.length) { c.fillStyle = TIERS[b.fd[i]].col; c.fill(); c.strokeStyle = "rgba(70,25,10,.85)"; c.lineWidth = 1.6; c.stroke(); }
       else { c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.4; c.stroke(); }
@@ -1556,7 +1556,7 @@ function handleFeeds() {
     f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
     const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
     burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; sfx.merge(f.tier, 1);
-    if (p.feed >= FEED_NEED) { if (p.tier === 8 || (p.tier === 9 && !(isBoss(G.level) && chType(G.level) === "deliv"))) evolvePizza(p); else deliverPizza(p, false); }
+    if (p.feed >= feedNeed()) { if (p.tier === 8 || (p.tier === 9 && !(isBoss(G.level) && chType(G.level) === "deliv"))) evolvePizza(p); else deliverPizza(p, false); }
   }
 }
 function evolvePizza(p) {
