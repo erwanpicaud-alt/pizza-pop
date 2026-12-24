@@ -1026,7 +1026,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 26";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 27";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1700,8 +1700,58 @@ BGS.push(
  c.fillStyle="#7a4a22";c.fillRect(0,730,W,H-730);
 }}
 );
+BGS.push(
+  { name: "Florence et son Duomo", draw(c, t) {
+    let g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, "#6fb0ee"); g.addColorStop(.6, "#cfe6f6"); g.addColorStop(1, "#ffe2b8"); c.fillStyle = g; c.fillRect(0, 0, W, 480);
+    for (let i = 0; i < 3; i++) cloud(c, ((i * 200 + t * (4 + i * 2)) % (W + 220)) - 110, 90 + i * 55, .7 + i * .1);
+    poly(c, [[0, 440], [70, 400], [150, 425], [250, 395], [350, 420], [440, 390], [440, 480], [0, 480]], "#9ab87a");
+    for (const [x, w, h, col] of [[0, 70, 110, "#e8b878"], [66, 52, 80, "#f0d098"], [350, 52, 90, "#e8a888"], [398, 50, 110, "#f0c890"]]) { c.fillStyle = col; c.fillRect(x, 470 - h, w, h); poly(c, [[x - 3, 470 - h], [x + w / 2, 470 - h - 16], [x + w + 3, 470 - h]], "#c4552b"); c.fillStyle = "#6a4a3a"; for (let yy = 470 - h + 16; yy < 450; yy += 28) for (let xx = x + 8; xx < x + w - 10; xx += 20) c.fillRect(xx, yy, 8, 13); }
+    // duomo
+    c.fillStyle = "#f4eadb"; c.fillRect(112, 410, 178, 60); c.fillStyle = "#e9a8a4"; for (let x = 118; x < 288; x += 28) c.fillRect(x, 414, 14, 52); c.fillStyle = "#4f9a6e"; c.fillRect(112, 408, 178, 5); c.fillRect(112, 440, 178, 4);
+    c.fillStyle = "#f2e2d0"; c.fillRect(140, 372, 122, 40); c.fillStyle = "#e9a8a4"; for (let x = 146; x < 260; x += 22) c.fillRect(x, 376, 11, 32);
+    c.fillStyle = "#d9542f"; c.beginPath(); c.ellipse(201, 372, 62, 82, 0, Math.PI, 0); c.fill();
+    c.strokeStyle = "#f6e8d0"; c.lineWidth = 3; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(201 + k * 17, 372); c.quadraticCurveTo(201 + k * 11, 322, 201 + k * 2.4, 292); c.stroke(); }
+    c.fillStyle = "#f4eadb"; c.fillRect(193, 266, 16, 28); poly(c, [[190, 266], [201, 248], [212, 266]], "#d9542f"); c.fillStyle = "#e8c242"; c.beginPath(); c.arc(201, 242, 4, 0, TAU); c.fill(); c.fillRect(200, 226, 2, 14); c.fillRect(196, 231, 10, 2);
+    // campanile
+    c.fillStyle = "#f4eadb"; c.fillRect(302, 280, 40, 190); c.fillStyle = "#e9a8a4"; for (let y = 292; y < 460; y += 34) c.fillRect(302, y, 40, 14); c.fillStyle = "#4f9a6e"; c.fillRect(302, 280, 4, 190); c.fillRect(338, 280, 4, 190);
+    c.fillStyle = "#6a4a3a"; for (const y of [300, 336, 372]) { c.beginPath(); c.arc(322, y + 10, 8, Math.PI, 0); c.lineTo(330, y + 24); c.lineTo(314, y + 24); c.fill(); }
+    c.fillStyle = "#e0c8b0"; c.fillRect(298, 268, 48, 14);
+    // arno + ponte vecchio
+    let wg = c.createLinearGradient(0, 470, 0, H); wg.addColorStop(0, "#7fc4d8"); wg.addColorStop(1, "#2f7fa8"); c.fillStyle = wg; c.fillRect(0, 470, W, H - 470);
+    c.fillStyle = "#c9a070"; c.fillRect(0, 498, W, 14);
+    const sh = ["#e8b878", "#f0d098", "#e9a8a4", "#d8b890", "#f0c890"]; for (let x = 0, k = 0; x < W; x += 44, k++) { const h = 30 + RND(k) * 14; c.fillStyle = sh[k % 5]; c.fillRect(x, 498 - h, 42, h); poly(c, [[x - 2, 498 - h], [x + 21, 498 - h - 10], [x + 44, 498 - h]], "#b5523a"); c.fillStyle = "#6a4a3a"; c.fillRect(x + 8, 498 - h + 8, 8, 10); c.fillRect(x + 24, 498 - h + 8, 8, 10); }
+    c.fillStyle = "#b08850"; c.fillRect(0, 512, W, 22); c.fillStyle = "#2f7fa8"; for (let x = 36; x < W + 40; x += 80) { c.beginPath(); c.arc(x, 534, 30, Math.PI, 0); c.fill(); }
+    water(c, 548, 740, t, "#fff");
+    c.fillStyle = "#d9b880"; c.fillRect(0, 730, W, H - 730);
+  } },
+  { name: "Fête de rue", draw(c, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#3a2a7a"); g.addColorStop(.45, "#d9607a"); g.addColorStop(.65, "#ffb27a"); g.addColorStop(.65, "#7a5a4a"); g.addColorStop(1, "#4a3430"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#fff"; for (let i = 0; i < 24; i++) { c.globalAlpha = .3 + .6 * Math.abs(Math.sin(t * 1.5 + i)); c.beginPath(); c.arc(RND(i) * W, RND(i + 4) * 230, 1.2 + RND(i + 8), 0, TAU); c.fill(); } c.globalAlpha = 1;
+    // facades
+    const fac = (x, w, top, col, left) => { c.fillStyle = col; c.fillRect(x, top, w, 640 - top); c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(left ? x + w - 8 : x, top, 8, 640 - top); for (let y = top + 24; y < 600; y += 70) for (let xx = x + 12; xx < x + w - 20; xx += 34) { c.fillStyle = "rgba(255,214,120," + (.7 + .25 * Math.sin(t * 2 + xx + y)) + ")"; c.fillRect(xx, y, 18, 28); c.fillStyle = "#3f8f5a"; c.fillRect(xx - 7, y, 6, 28); c.fillRect(xx + 19, y, 6, 28); } };
+    fac(0, 92, 230, "#e8a06a", true); fac(92, 40, 330, "#f0cf8a", true); fac(308, 40, 320, "#f0b0a0", false); fac(348, 92, 200, "#e8c08a", false);
+    // guirlande tricolore
+    const cols = ["#2fa34a", "#fff6e8", "#e0402f"];
+    for (const [y0, y1, sag] of [[250, 235, 55], [330, 345, 60], [180, 190, 45]]) {
+      c.strokeStyle = "#4a3022"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, y0); c.quadraticCurveTo(220, y0 + sag * 1.6, 440, y1); c.stroke();
+      for (let i = 1; i < 16; i++) { const u = i / 16, x = u * 440, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (y0 + sag * 1.6) + u * u * y1, sw = Math.sin(t * 2.2 + i + y0) * 2.5; c.fillStyle = cols[i % 3]; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + sw, y + 22); c.fill(); }
+    }
+    // lampions
+    for (let i = 0; i < 9; i++) { const u = (i + .5) / 9, x = u * 440, y = 410 + Math.sin(u * 6) * 8 - 40, tw = .65 + .35 * Math.sin(t * 3 + i * 1.7); c.fillStyle = "rgba(255,220,130," + (.28 * tw) + ")"; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill(); c.fillStyle = "rgb(255," + (200 + 50 * tw | 0) + ",110)"; c.beginPath(); c.arc(x, y, 5.5, 0, TAU); c.fill(); }
+    // pave
+    c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 2; for (let y = 640; y < H; y += 34) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = ((y / 34) % 2) * 30; x < W; x += 60) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 34); c.stroke(); } }
+    // vespa
+    const vx = ((t * 20) % 620) - 90, vy = 724 + Math.sin(t * 9) * .8; c.save(); c.translate(vx, vy);
+    c.fillStyle = "#111"; for (const wx of [-26, 30]) { c.beginPath(); c.arc(wx, 0, 13, 0, TAU); c.fill(); c.fillStyle = "#cfd6dc"; c.beginPath(); c.arc(wx, 0, 5, 0, TAU); c.fill(); c.fillStyle = "#111"; }
+    c.fillStyle = "#4fc9b0"; c.beginPath(); c.moveTo(-38, -4); c.quadraticCurveTo(-40, -34, -14, -34); c.lineTo(8, -30); c.quadraticCurveTo(14, -14, 20, -4); c.lineTo(10, 4); c.lineTo(-30, 4); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(18, -4); c.quadraticCurveTo(24, -44, 32, -50); c.lineTo(40, -48); c.quadraticCurveTo(36, -20, 40, -4); c.closePath(); c.fill();
+    c.fillStyle = "#6a3a2a"; c.beginPath(); c.ellipse(-16, -38, 17, 6, 0, 0, TAU); c.fill();
+    c.strokeStyle = "#333"; c.lineWidth = 3; c.beginPath(); c.moveTo(30, -52); c.lineTo(44, -56); c.stroke();
+    c.fillStyle = "#ffe27a"; c.beginPath(); c.arc(42, -42, 5, 0, TAU); c.fill(); c.restore();
+  } }
+);
 { const by = {}; for (const b of BGS) by[b.name] = b;
-  const ORDER = ["Nappe de pizzeria", "Naples et le Vésuve", "Terrasse en Italie", "Rome et le Colisée", "Four à bois", "Venise et sa gondole", "Potager de basilic", "Pise et sa tour penchée", "Collines de Toscane", "Marché coloré", "Cuisine de nuit", "Côte amalfitaine", "Palais royal"];
+  const ORDER = ["Nappe de pizzeria", "Naples et le Vésuve", "Terrasse en Italie", "Rome et le Colisée", "Four à bois", "Venise et sa gondole", "Florence et son Duomo", "Potager de basilic", "Pise et sa tour penchée", "Fête de rue", "Collines de Toscane", "Marché coloré", "Cuisine de nuit", "Côte amalfitaine", "Palais royal"];
   BGS.splice(0, BGS.length, ...ORDER.map(n => by[n])); }
 
 
