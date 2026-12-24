@@ -865,6 +865,11 @@ function chefSay(txt, force, mood) {
 /* Pizza YOLO: la petite mascotte en haut a gauche */
 function drawMascot(c) {
   if (G.state !== "playing") return;
+  const tr = TIERS[G.heldTier] ? TIERS[G.heldTier].r : 20, hx = clampX(G.x, tr), tgt = (hx - tr < 100) ? .22 : 1;
+  G.mAl = (G.mAl == null ? 1 : G.mAl) + (tgt - (G.mAl == null ? 1 : G.mAl)) * .25;
+  c.save(); c.globalAlpha *= G.mAl; drawMascot0(c); c.restore();
+}
+function drawMascot0(c) {
   const m = G.danger > .4 ? "beurk" : G.moodT > 0 ? G.moodM : "calm";
   c.save(); c.translate(46, 153); c.scale(.5, .5); chefDraw(c, m, G.time); c.restore();
   const k = G.chef; if (!k) return;
@@ -1026,7 +1031,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 27";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 28";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1740,14 +1745,30 @@ BGS.push(
     for (let i = 0; i < 9; i++) { const u = (i + .5) / 9, x = u * 440, y = 410 + Math.sin(u * 6) * 8 - 40, tw = .65 + .35 * Math.sin(t * 3 + i * 1.7); c.fillStyle = "rgba(255,220,130," + (.28 * tw) + ")"; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill(); c.fillStyle = "rgb(255," + (200 + 50 * tw | 0) + ",110)"; c.beginPath(); c.arc(x, y, 5.5, 0, TAU); c.fill(); }
     // pave
     c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 2; for (let y = 640; y < H; y += 34) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = ((y / 34) % 2) * 30; x < W; x += 60) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 34); c.stroke(); } }
-    // vespa
-    const vx = ((t * 20) % 620) - 90, vy = 724 + Math.sin(t * 9) * .8; c.save(); c.translate(vx, vy);
-    c.fillStyle = "#111"; for (const wx of [-26, 30]) { c.beginPath(); c.arc(wx, 0, 13, 0, TAU); c.fill(); c.fillStyle = "#cfd6dc"; c.beginPath(); c.arc(wx, 0, 5, 0, TAU); c.fill(); c.fillStyle = "#111"; }
-    c.fillStyle = "#4fc9b0"; c.beginPath(); c.moveTo(-38, -4); c.quadraticCurveTo(-40, -34, -14, -34); c.lineTo(8, -30); c.quadraticCurveTo(14, -14, 20, -4); c.lineTo(10, 4); c.lineTo(-30, 4); c.closePath(); c.fill();
-    c.beginPath(); c.moveTo(18, -4); c.quadraticCurveTo(24, -44, 32, -50); c.lineTo(40, -48); c.quadraticCurveTo(36, -20, 40, -4); c.closePath(); c.fill();
-    c.fillStyle = "#6a3a2a"; c.beginPath(); c.ellipse(-16, -38, 17, 6, 0, 0, TAU); c.fill();
-    c.strokeStyle = "#333"; c.lineWidth = 3; c.beginPath(); c.moveTo(30, -52); c.lineTo(44, -56); c.stroke();
-    c.fillStyle = "#ffe27a"; c.beginPath(); c.arc(42, -42, 5, 0, TAU); c.fill(); c.restore();
+    // vespa (grande, sur la chaussee visible a travers le plat)
+    const vx = ((t * 22) % 780) - 160, vy = 668 + Math.sin(t * 9) * 1.1; c.save(); c.translate(vx, vy); c.scale(1.65, 1.65);
+    c.lineJoin = "round"; c.lineCap = "round";
+    c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(0, 0, 62, 6, 0, 0, TAU); c.fill();
+    for (let k = 0; k < 3; k++) { c.fillStyle = "rgba(235,235,240," + (.45 - k * .13) + ")"; c.beginPath(); c.arc(-70 - k * 11 - (t * 20 % 11), -12 - k * 3, 4 + k * 2.2, 0, TAU); c.fill(); }
+    const wheel = (x) => { c.fillStyle = "#1c1c22"; c.beginPath(); c.arc(x, -14, 14, 0, TAU); c.fill(); c.fillStyle = "#d9dee4"; c.beginPath(); c.arc(x, -14, 8, 0, TAU); c.fill(); c.strokeStyle = "#8a929c"; c.lineWidth = 1.5; for (let k = 0; k < 5; k++) { const a = t * 14 + k * TAU / 5; c.beginPath(); c.moveTo(x, -14); c.lineTo(x + Math.cos(a) * 7, -14 + Math.sin(a) * 7); c.stroke(); } c.fillStyle = "#555"; c.beginPath(); c.arc(x, -14, 2.4, 0, TAU); c.fill(); };
+    wheel(-36); wheel(38);
+    const OLN = "#0f4a40", MINT = "#18c4a0";
+    c.strokeStyle = "#2a2a30"; c.lineWidth = 4; c.beginPath(); c.moveTo(42, -34); c.lineTo(38, -14); c.stroke();
+    c.fillStyle = MINT; c.strokeStyle = OLN; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(-56, -18); c.quadraticCurveTo(-62, -58, -28, -60); c.lineTo(-2, -54); c.quadraticCurveTo(4, -36, 20, -30); c.lineTo(34, -26); c.lineTo(30, -14); c.lineTo(-12, -12); c.quadraticCurveTo(-24, -28, -38, -12); c.lineTo(-50, -10); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(22, -28); c.quadraticCurveTo(24, -62, 36, -82); c.lineTo(48, -80); c.quadraticCurveTo(46, -52, 52, -28); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = MINT; c.lineWidth = 6; c.beginPath(); c.arc(38, -14, 19, Math.PI * 1.02, Math.PI * 1.88); c.stroke(); c.strokeStyle = OLN; c.lineWidth = 1.6; c.beginPath(); c.arc(38, -14, 22, Math.PI * 1.02, Math.PI * 1.88); c.stroke();
+    c.strokeStyle = "#f4fbf8"; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-50, -34); c.quadraticCurveTo(-30, -44, -8, -38); c.stroke();
+    c.fillStyle = "#6a3a24"; c.strokeStyle = "#3a2014"; c.lineWidth = 1.8; c.beginPath(); c.ellipse(-20, -63, 24, 7, -.05, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = "#2a2a30"; c.lineWidth = 4; c.beginPath(); c.moveTo(40, -82); c.lineTo(30, -92); c.stroke();
+    c.fillStyle = "#cfd6dc"; c.strokeStyle = "#2a2a30"; c.lineWidth = 1.4; c.beginPath(); c.ellipse(27, -99, 6, 4.5, -.3, 0, TAU); c.fill(); c.stroke();
+    const hg = c.createRadialGradient(54, -64, 1, 54, -64, 16); hg.addColorStop(0, "rgba(255,240,150,.8)"); hg.addColorStop(1, "rgba(255,240,150,0)"); c.fillStyle = hg; c.fillRect(38, -80, 34, 34);
+    c.fillStyle = "#ffe27a"; c.strokeStyle = "#8a6a1a"; c.lineWidth = 1.6; c.beginPath(); c.arc(51, -64, 6.5, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = "#cfd6dc"; c.fillRect(-58, -78, 3, 18); c.fillRect(-26, -78, 3, 18);
+    c.fillStyle = "#fff4e0"; c.strokeStyle = "#c0402f"; c.lineWidth = 2; c.beginPath(); c.rect(-62, -96, 40, 20); c.fill(); c.stroke();
+    c.fillStyle = "#e0402f"; c.fillRect(-62, -90, 40, 5); c.fillStyle = "#ffd45e"; c.beginPath(); c.arc(-42, -90.5, 3.4, 0, TAU); c.fill();
+    c.strokeStyle = "#8a929c"; c.lineWidth = 5; c.beginPath(); c.moveTo(-58, -8); c.lineTo(-68, -8); c.stroke();
+    c.restore();
   } }
 );
 { const by = {}; for (const b of BGS) by[b.name] = b;
