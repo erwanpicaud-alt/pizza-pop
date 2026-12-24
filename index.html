@@ -1009,7 +1009,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 20";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 21";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1457,7 +1457,7 @@ function announce(t, kind) {
 }
 function randPiece(prev) {
   const boss = isBoss(G.level), ob = boss ? [13].filter(t => G.level >= OBST_LV[t]) : [];
-  if (ob.length && notSpec(prev) && G.balls.filter(b => isObst(b.tier)).length < 3 && Math.random() < .14) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
+  if (ob.length && notSpec(prev) && G.balls.filter(b => isObst(b.tier)).length < 2 && Math.random() < .07) { const t = ob[(Math.random() * ob.length) | 0]; announce(t, "obst"); return t; }
   // le piment est la delivrance: il n'arrive que lorsque la pile approche de la ligne limite
   G.sincePim = (G.sincePim || 0) + 1;
   const prox = Math.max(0, Math.min(1, (DANGER + 130 - (G.topY || 1e9)) / 130));
@@ -1719,7 +1719,8 @@ const isChain = t => t <= 9 || t >= 16;
 const nextOf = t => t === 9 ? 16 : t === 22 ? 8 : t === 20 || t === 21 ? 22 : t + 1;
 const isBoss = l => l % 5 === 0;
 for (let i = 0; i < 16; i++) TIERS[i].r = Math.round(TIERS[i].r * 1.08 * 10) / 10;   // pieces un peu plus grosses (tablettes)
-[14, 17.5, 21.5, 25.9, 30, 34, 38, 42, 48, 54].forEach((r, i) => { TIERS[i].r = r; });   // chaque ingredient visiblement plus gros que le precedent   // la pizza et la royale restent plus petites pour que les geantes tiennent dans le plat
+[13.5, 16.5, 20, 23.5, 27, 30.5, 34, 37.5, 44, 50].forEach((r, i) => { TIERS[i].r = r; });   // +3,5 px a chaque etape: chaque ingredient est visiblement plus gros que le precedent
+[10, 11, 12, 15].forEach(i => { TIERS[i].r = 27; }); TIERS[13].r = 22;   // pieces speciales un peu plus petites; l'ananas devient plus petit que le champignon
 NOTES.push(1397, 1480, 1568, 1760, 1976, 2093, 2349, 2637, 2794, 3136);
 /* ---------- parts de pizza: 3 tailles qui fusionnent jusqu'a la pizza ---------- */
 function cuteSlice(c, r, wide, half) {
