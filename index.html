@@ -985,7 +985,7 @@ function openGuide() {
     if (i === ROYAL) return "2 × Pizza royale → " + TIERS[16].n + ". Le premier gros bonus: +600 points dès qu'elle apparaît!";
     return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
-  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle devient royale." };
+  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle grandit." };
   const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
@@ -1000,7 +1000,7 @@ function openGuide() {
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
-  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, la pizza devient royale; les autres sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i]).length + " / " + TIERS.length + " découverts</b>";
+  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, une pizza ou une royale grandit; les pizzas géantes pleines sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i]).length + " / " + TIERS.length + " découverts</b>";
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1012,7 +1012,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 23";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 24";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1535,7 +1535,7 @@ function handleFeeds() {
     f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
     const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
     burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; sfx.merge(f.tier, 1);
-    if (p.feed >= FEED_NEED) { if (p.tier === 8) evolvePizza(p); else deliverPizza(p); }
+    if (p.feed >= FEED_NEED) { if (p.tier === 8 || p.tier === 9) evolvePizza(p); else deliverPizza(p); }
   }
 }
 function evolvePizza(p) {
