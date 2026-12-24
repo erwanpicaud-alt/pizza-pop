@@ -188,7 +188,21 @@ try { if (document.fonts && document.fonts.load) document.fonts.load("700 18px F
 
 /* ============================ AUDIO ============================ */
 let ac = null, muted = false, master = null, wetBus = null, noiseBuf = null;
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let iosKeep = null;
+function iosAudioUnlock() {
+  // iOS: le son web est coupe par le commutateur silencieux; une balise audio en lecture le fait passer en "lecture"
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!IOS || iosKeep) return;
+  try {
+    const n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    iosKeep = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); iosKeep.loop = true; iosKeep.volume = .01; iosKeep.setAttribute("playsinline", "");
+    const pr = iosKeep.play(); if (pr && pr.catch) pr.catch(() => { iosKeep = null; });
+  } catch (e) { iosKeep = null; }
+}
 function audio() {
+  iosAudioUnlock();
   if (!ac) {
     try { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); } catch (e) {}
     if (ac) {
@@ -404,6 +418,8 @@ muteBtn.onclick = () => {
 };
 document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
 applyAudioMode();
+for (const ev of ["touchend", "click", "pointerup"]) addEventListener(ev, () => { if (!ac || ac.state !== "running" || (IOS && !iosKeep)) audio(); }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ac && ac.state !== "running") { try { ac.resume(); } catch (e) {} } });
 document.querySelectorAll("button").forEach(b => b.addEventListener("pointerdown", () => { audio(); sfx.click(); }));
 
 /* ============================ DESSIN DES INGREDIENTS ============================ */
@@ -1221,7 +1237,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 38";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 39";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
