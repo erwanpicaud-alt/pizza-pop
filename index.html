@@ -154,7 +154,7 @@ const TIERS = [
   { n: "Pizza royale", r: 57, pts: 400, col: "#ffd700" }
 ];
 const TOP = TIERS.length - 1;
-const GOALS = [3000, 7500, 20000, 32000, 48000];
+const GOALS = [4500, 7500, 20000, 32000, 48000];
 const goalFor = l => l <= 5 ? GOALS[l - 1] : 48000 + 15000 * (l - 5) + 1500 * (l - 5) * (l - 4);
 const trayWidth = l => Math.max(305, l <= 6 ? 380 - 9 * (l - 1) : 335 - 1.1 * (l - 6)) - (l % 5 === 0 ? 24 : 0);
 const maxSpawn = l => l >= 30 ? 7 : l >= 16 ? 6 : [3, 3, 4, 4, 4, 4, 4, 4, 4, 5][Math.min(l - 1, 9)];
@@ -861,7 +861,7 @@ function finishMerge(a, b) {
   if (playing && isBoss(G.level)) { const k = chType(G.level); if (k === "collect" && t === collectTier(G.level)) G.chp = (G.chp || 0) + 1; else if (k === "giant" && t >= 16 && t <= 18) G.chp = (G.chp || 0) + 1; else if (k === "combo") G.chp = Math.max(G.chp || 0, combo); }
   const nb = makeBall(t, x, y), col = TIERS[t].col;
   nb.vx = (a.vx + b.vx) / 2; nb.vy = (a.vy + b.vy) / 2 - 40; nb.age = Math.max(a.age, b.age);
-  nb.sc = .55; nb.p = -.12; nb.happy = 1.3; nb.sur = .5; G.balls.push(nb);
+  nb.sc = .55; nb.p = -.12; nb.happy = 1.3; nb.sur = .5; G.balls.push(nb); if (playing) openingMerged(combo);
   const isNew = !G.discovered.has(t); G.discovered.add(t); if (isNew) saveProgress();
   burst(x, y, col, 12 + t * 3, 170 + t * 20); burst(x, y, "#fff", 6 + t, 140 + t * 15, "star");
   G.rings.push({ x, y, r0: nb.r * .6, r1: nb.r * 1.9 + 10, life: .38, max: .38, col, w: 5 });
@@ -1070,8 +1070,21 @@ function clearRun() { savedRun = null; try { localStorage.removeItem("pizzapop_r
 let runTimer = 0;
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveRun(); });
 addEventListener("pagehide", saveRun);
+/* ---------- ouverture rapide du niveau 1 ---------- */
+let wowDone = false; try { wowDone = localStorage.getItem("pizzapop_wow") === "1"; } catch (e) {}
+function startOpening() {
+  const mk = (t, x) => { const r = TIERS[t].r, b = makeBall(t, x, FLOOR - r); b.age = 5; b.vx = b.vy = 0; G.balls.push(b); return b; };
+  const cx = (L + R) / 2; G.balls = [];
+  const a = mk(2, cx - 40); mk(3, cx + 4); mk(0, cx + 98); mk(1, cx + 142);
+  G.heldTier = 2; G.nextTier = 1; G.x = a.x; G.cool = 0; G.opening = true;
+}
+function openingMerged(combo) {
+  if (!G.opening || combo < 2) return; G.opening = false;
+  if (!wowDone) { wowDone = true; try { localStorage.setItem("pizzapop_wow", "1"); } catch (e) {} confetti(80); chefSay("Bravissimo!", true, "love"); sfx.win(); }
+}
 function startGame(from, run) {
   from = typeof from === "number" ? from : 1; run = run && run.balls ? run : null; if (run) from = run.level;
+  G.opening = false;
   audio(); if (musicOn && !muted) musicStart(); G.bgFade = 0; G.rainT = 0; G.multT = 0; G.bonusStart = 0; G.order = null; G.orderT = 5; G.reserve = null; G.lvMax = 0; G.fiesta = 0; G.chefT = 0; G.deliv = 0; G.delivLv = 0; G.chp = 0; G.delivPulse = 0; G.base = from > 1 ? goalFor(from - 1) : 0; G.score = G.base; G.disp = G.base; G.level = from; G.balls = []; G.parts = []; G.texts = []; G.toasts = []; G.chef = null; G.moodT = 0; G.combo = 0; G.comboT = 0;
   G.danger = 0; G.rings = []; G.fly = []; G.rescueT = 0; G.pulse = 0; G.spulse = 0; G.discovered = new Set([0, 1, 2, ...savedDisc]); setLevelGeometry(); newPieces(); G.state = "playing"; show(null);
   if (run) {
@@ -1080,6 +1093,7 @@ function startGame(from, run) {
     for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
     toast("On reprend!");
   } else if (from > 1) { toast("Niveau " + G.level + " · " + BGS[(G.level - 1) % BGS.length].name, "#ffe9b0"); if (isBoss(from)) { toast(chToast(from), "#ff9a8a"); tip("boss", "Tous les 5 niveaux: un défi spécial!"); } else if (from === 2) tip("reserve", "RÉSERVE garde une pièce de côté"); }
+  if (!run && from === 1) startOpening();
 }
 function swapReserve() {
   if (G.state !== "playing") return;
@@ -1238,7 +1252,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 40";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 41";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1523,15 +1537,55 @@ function star4(c, x, y, s) {
   c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .25 : s; i ? c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
   c.closePath(); c.fill();
 }
+const arch = (c, x, y, w, h) => { c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath(); };
+const bulbLine = (c, t, y0, y1, sag, n, seed) => {
+  c.strokeStyle = "#3a2418"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, y0); c.quadraticCurveTo(W / 2, y0 + sag * 1.6, W, y1); c.stroke();
+  const cl = ["#ffd45e", "#ff8fb1", "#8be0a8", "#ffb27a"];
+  for (let i = 1; i < n; i++) { const u = i / n, x = u * W, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (y0 + sag * 1.6) + u * u * y1, tw = .7 + .3 * Math.sin(t * 2.4 + i * 1.9 + seed);
+    c.fillStyle = "rgba(255,220,140," + (.22 * tw) + ")"; c.beginPath(); c.arc(x, y + 6, 13, 0, TAU); c.fill();
+    c.fillStyle = cl[i % 4]; c.globalAlpha = .75 + .25 * tw; c.beginPath(); c.ellipse(x, y + 6, 4.2, 5.6, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(x - 1.2, y + 4, 1.4, 0, TAU); c.fill(); }
+};
+const miniPizza = (c, x, y, r) => { c.fillStyle = "#f2c27a"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = "#e0402f"; c.beginPath(); c.arc(x, y, r * .82, 0, TAU); c.fill(); c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(x, y, r * .7, 0, TAU); c.fill();
+  c.fillStyle = "#c8332a"; for (const [a, d] of [[0, .38], [2.1, .4], [4.2, .36]]) { c.beginPath(); c.arc(x + Math.cos(a) * r * d, y + Math.sin(a) * r * d, r * .13, 0, TAU); c.fill(); } c.fillStyle = "#3f9d46"; c.beginPath(); c.arc(x + r * .2, y - r * .1, r * .08, 0, TAU); c.fill(); };
+
+const sparkleK = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .36 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); };
 const BGS = [
-  /* 0 nappe de pizzeria (fond actuel) */
-  { name: "Nappe de pizzeria", draw(c, t) {
-    if (!ginghamPat) ginghamPat = gingham();
-    c.fillStyle = ginghamPat; c.fillRect(0, 0, W, H);
-    const wg = c.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, "rgba(255,196,120,.38)"); wg.addColorStop(.5, "rgba(255,235,200,.05)"); wg.addColorStop(1, "rgba(150,60,30,.28)");
-    c.fillStyle = wg; c.fillRect(0, 0, W, H);
-    for (const f of BOKEH) { const y = ((f.y - t * f.sp) % (H + 40) + (H + 40)) % (H + 40) - 20, x = f.x + Math.sin(t * .4 + f.ph) * 14; c.globalAlpha = .16 + .12 * Math.sin(t * .8 + f.ph); c.fillStyle = "#fff6dc"; c.beginPath(); c.arc(x, y, f.r, 0, TAU); c.fill(); }
-    c.globalAlpha = 1;
+  /* 0 devant la pizzeria */
+  { name: "Devant la pizzeria", draw(c, t) {
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#4a3590"); g.addColorStop(.2, "#e0707f"); g.addColorStop(.36, "#ffb87a"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createLinearGradient(0, 130, 0, 660); g.addColorStop(0, "#f3b985"); g.addColorStop(1, "#dc8f60"); c.fillStyle = g; c.fillRect(0, 130, W, 540);
+  c.strokeStyle = "rgba(130,60,30,.09)"; c.lineWidth = 2; for (let y = 160; y < 650; y += 38) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = ((y / 38) % 2) * 28; x < W; x += 56) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 38); c.stroke(); } }
+  // auvent rouge et blanc
+  const n = 10, w = W / n; for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? "#fff6e8" : "#e0402f"; c.fillRect(i * w, 168, w, 36); c.beginPath(); c.arc(i * w + w / 2, 204, w / 2, 0, Math.PI); c.fill(); }
+  c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(0, 200, W, 5);
+  // fenetres voutees lumineuses
+  for (const wx of [38, 336]) {
+    c.fillStyle = "#7a4a2a"; arch(c, wx - 6, 300, 76, 230); c.fill();
+    g = c.createLinearGradient(0, 306, 0, 530); g.addColorStop(0, "#ffe9a8"); g.addColorStop(1, "#ffb454"); c.fillStyle = g; arch(c, wx, 306, 64, 218); c.fill();
+    c.strokeStyle = "#7a4a2a"; c.lineWidth = 3; c.beginPath(); c.moveTo(wx + 32, 306); c.lineTo(wx + 32, 524); c.moveTo(wx, 400); c.lineTo(wx + 64, 400); c.stroke();
+    c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(wx + 18, 360, 6, 22, .25, 0, TAU); c.fill();
+    c.fillStyle = "#3f9d46"; c.fillRect(wx - 12, 304, 12, 220); c.fillRect(wx + 64, 304, 12, 220); c.fillStyle = "#2f7d36"; for (let y = 312; y < 520; y += 14) { c.fillRect(wx - 12, y, 12, 3); c.fillRect(wx + 64, y, 12, 3); }
+    c.fillStyle = "#8a5632"; rrect(c, wx - 16, 520, 96, 22, 5); c.fill(); for (let i = 0; i < 6; i++) { c.fillStyle = "#2f8f3f"; c.beginPath(); c.arc(wx - 4 + i * 16, 516, 8, 0, TAU); c.fill(); c.fillStyle = ["#ff5a6a", "#ffd45e", "#ff8fb1"][i % 3]; c.beginPath(); c.arc(wx - 4 + i * 16, 508 + (i % 2) * 3, 4.5, 0, TAU); c.fill(); }
+  }
+  // panneau kawaii "Pizzeria" suspendu sous l'auvent
+  c.save(); c.translate(W / 2, 206); c.rotate(Math.sin(t * 1.3) * .018);
+  c.strokeStyle = "#4a2c18"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-74, 0); c.lineTo(-74, 22); c.moveTo(74, 0); c.lineTo(74, 22); c.stroke();
+  c.shadowColor = "rgba(70,25,20,.35)"; c.shadowBlur = 12; c.shadowOffsetY = 5;
+  rrect(c, -116, 20, 232, 64, 24); c.fillStyle = "#ff5f93"; c.fill(); c.shadowColor = "transparent";
+  rrect(c, -110, 26, 220, 52, 19); c.fillStyle = "#fff6ea"; c.fill();
+  c.strokeStyle = "#ff9fbd"; c.lineWidth = 2.4; c.setLineDash([2, 7]); c.lineCap = "round"; rrect(c, -104, 32, 208, 40, 15); c.stroke(); c.setLineDash([]);
+  c.font = "700 36px 'Fredoka','Trebuchet MS',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  c.lineWidth = 8; c.strokeStyle = "#fff"; c.strokeText("Pizzeria", 4, 54); c.lineWidth = 3.4; c.strokeStyle = "#7a1a10"; c.strokeText("Pizzeria", 4, 54);
+  c.fillStyle = "#e0301a"; c.fillText("Pizzeria", 4, 53);
+  miniPizza(c, -86, 52, 14); c.fillStyle = "#ff6fa0"; c.beginPath(); c.moveTo(88, 60); c.bezierCurveTo(70, 49, 76, 38, 88, 46); c.bezierCurveTo(100, 38, 106, 49, 88, 60); c.fill();
+  c.fillStyle = "#ffd45e"; sparkleK(c, 104, 30, 6 + Math.sin(t * 4) * 1.2); sparkleK(c, -104, 76, 4.5 + Math.sin(t * 5 + 1) * 1);
+  c.restore();
+  bulbLine(c, t, 300, 304, 24, 14, 1); bulbLine(c, t, 560, 548, 30, 14, 5);
+  // pave
+  c.fillStyle = "#6d4c3e"; c.fillRect(0, 650, W, H - 650); c.strokeStyle = "rgba(0,0,0,.22)"; c.lineWidth = 2; for (let y = 650; y < H; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = ((y / 30) % 2) * 26; x < W; x += 52) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 30); c.stroke(); } }
+  g = c.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 520); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(40,10,30,.35)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+
   } },
   /* 1 terrasse en Italie */
   { name: "Terrasse en Italie", draw(c, t) {
@@ -2020,7 +2074,7 @@ BGS.push(
   } }
 );
 { const by = {}; for (const b of BGS) by[b.name] = b;
-  const ORDER = ["Nappe de pizzeria", "Naples et le Vésuve", "Terrasse en Italie", "Rome et le Colisée", "Four à bois", "Venise et sa gondole", "Florence et son Duomo", "Potager de basilic", "Pise et sa tour penchée", "Fête de rue", "Collines de Toscane", "Marché coloré", "Cuisine de nuit", "Côte amalfitaine", "Palais royal"];
+  const ORDER = ["Devant la pizzeria", "Naples et le Vésuve", "Terrasse en Italie", "Rome et le Colisée", "Four à bois", "Venise et sa gondole", "Florence et son Duomo", "Potager de basilic", "Pise et sa tour penchée", "Fête de rue", "Collines de Toscane", "Marché coloré", "Cuisine de nuit", "Côte amalfitaine", "Palais royal"];
   BGS.splice(0, BGS.length, ...ORDER.map(n => by[n])); }
 
 
