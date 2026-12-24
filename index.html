@@ -670,7 +670,7 @@ function physics(dt) {
           if (-vn > 560) sfx.bump(-vn);
         }
         if ((isTrig(a.tier) || isTrig(b.tier)) && a.age > .08 && b.age > .08) SPEC_HITS.push([a, b]);
-        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 21 && b.tier >= 20 && b.tier <= 21) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
+        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 22 && b.tier >= 20 && b.tier <= 22) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
       }
     }
   }
@@ -717,7 +717,7 @@ function advanceMerges(dt) {
 function finishMerge(a, b) {
   a.dead = b.dead = true;
   const ma = a.r * a.r, mb = b.r * b.r, x = (a.x * ma + b.x * mb) / (ma + mb), y = (a.y * ma + b.y * mb) / (ma + mb);
-  const joker = a.tier === 12 || b.tier === 12, base = a.tier === 12 ? b.tier : a.tier;
+  const joker = a.tier === 12 || b.tier === 12, sl = a.tier >= 20 && a.tier <= 22 && b.tier >= 20 && b.tier <= 22, base = sl && (a.tier === 22 || b.tier === 22) ? 22 : a.tier === 12 ? b.tier : a.tier;
   const playing = G.state === "playing";
   let combo = 1;
   if (playing) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; combo = G.combo; }
@@ -1009,7 +1009,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 21";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 22";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1752,8 +1752,8 @@ function sliceDraw(c, r, w, half) {
 }
 const SLICE_INFO = [
   { n: "Petite part", r: 24, pts: 60, col: "#ffd45a", d: "Une petite part de pizza. 2 petites parts → une part." },
-  { n: "Part de pizza", r: 33, pts: 120, col: "#ffcf4a", d: "2 parts (de toute taille) → une demi-pizza." },
-  { n: "Demi-pizza", r: 43, pts: 200, col: "#f0b030", d: "2 demi-pizzas → une pizza entière." }
+  { n: "Part de pizza", r: 33, pts: 120, col: "#ffcf4a", d: "2 parts → une demi-pizza. Une part + une demi-pizza → une pizza entière." },
+  { n: "Demi-pizza", r: 43, pts: 200, col: "#f0b030", d: "2 demi-pizzas (ou une demi-pizza + une part) → une pizza entière." }
 ];
 const SLICE_DRAW = [(c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, 1, true)];
 SLICE_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SLICE_DRAW[i]); });
