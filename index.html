@@ -1019,7 +1019,7 @@ function openGuide() {
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(cn); row.appendChild(tx); grid.appendChild(row);
     }
   }
-  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, une pizza ou une royale grandit; les pizzas géantes pleines sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une (elle ne compte pas). Aux niveaux « coup de feu », il faut livrer des pizzas pleines pour réussir. Médailles à 10, 50 et 100 pizzas livrées.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i]).length + " / " + TIERS.length + " découverts</b>";
+  document.getElementById("guide-intro").innerHTML = "Deux ingrédients identiques fusionnent en celui d'après.<br>Touche la case RÉSERVE (ou la touche C) pour mettre une pièce de côté.<br>Les pizzas mangent les olives, basilics, tomates et champignons qui les touchent. À 6, une pizza ou une royale grandit; les pizzas géantes pleines sont livrées avec un gros bonus. Si le plat est presque plein, Pizza YOLO en livre une (elle ne compte pas). Tous les 5 niveaux, un « coup de feu » te lance un défi: livrer des pizzas pleines, créer un ingrédient précis, une pizza géante ou un gros combo. Médailles à 10, 50 et 100 pizzas livrées.<br><b>Album: " + [...G.discovered].filter(i => TIERS[i] && ![14, 15, 20].includes(i)).length + " / " + (TIERS.length - 3) + " découverts</b>";
   G.paused = true; show("ov-guide");
 }
 function closeGuide() { G.paused = false; show(guideReturn); }
@@ -1031,7 +1031,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 30";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 31";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
