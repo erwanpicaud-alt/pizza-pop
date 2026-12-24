@@ -323,39 +323,61 @@ function gloss(c, r) {
   c.fillStyle = "rgba(255,255,255,.38)"; c.beginPath();
   c.ellipse(-r * .4, -r * .52, r * .2, r * .11, -.6, 0, TAU); c.fill();
 }
+function faceHeart(c, x, y, s) {
+  const p = () => { c.beginPath(); c.moveTo(x, y + s * .95); c.bezierCurveTo(x - s * 1.7, y - s * .15, x - s * 1.0, y - s * 1.5, x, y - s * .55); c.bezierCurveTo(x + s * 1.0, y - s * 1.5, x + s * 1.7, y - s * .15, x, y + s * .95); c.closePath(); };
+  p(); c.strokeStyle = "#3a0716"; c.lineWidth = s * .55; c.stroke(); p(); c.strokeStyle = "#fff"; c.lineWidth = s * .3; c.stroke();
+  p(); c.fillStyle = "#a30f35"; c.fill(); c.fillStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.ellipse(x - s * .55, y - s * .5, s * .28, s * .18, -.6, 0, TAU); c.fill();
+}
 function face(c, r, fy, fs, st, sclera) {
   const u = r * fs, ex = u * .34, ey = fy * r, er = Math.min(13, Math.max(2.4, u * .2));
-  const dark = "#3a1d12";
-  c.save(); c.lineCap = "round";
-  c.fillStyle = "rgba(255,110,140,.5)";
+  const dark = "#3a1d12", love = st.love > 0, sur = !love && st.sur > 0, happy = !love && !sur && st.happy > 0, wor = !love && !sur && !happy && st.worried;
+  c.save(); c.lineCap = "round"; c.lineJoin = "round";
+  c.fillStyle = love ? "rgba(255,90,130,.75)" : "rgba(255,110,140,.5)";
   for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * ex * 1.85, ey + er * 1.3, er * .95, er * .55, 0, 0, TAU); c.fill(); }
   for (const s of [-1, 1]) {
     const x = s * ex;
-    if (st.happy > 0) {
+    if (love) faceHeart(c, x, ey, er * 1.3);
+    else if (sur) {
+      c.fillStyle = "#fff"; c.strokeStyle = dark; c.lineWidth = Math.max(1.1, er * .14); c.beginPath(); c.ellipse(x, ey, er * 1.22, er * 1.5, 0, 0, TAU); c.fill(); c.stroke();
+      dot(c, x, ey + er * .05, er * .78, dark); dot(c, x - er * .28, ey - er * .3, er * .3, "#fff"); dot(c, x + er * .3, ey + er * .38, er * .14, "#fff");
+      c.strokeStyle = dark; c.lineWidth = Math.max(2, er * .34); c.beginPath(); c.arc(x, ey - er * 2.55, er * 1.1, Math.PI * 1.22, Math.PI * 1.78); c.stroke();
+    } else if (happy) {
       c.strokeStyle = dark; c.lineWidth = Math.max(2, er * .5); c.beginPath();
       c.arc(x, ey + er * .4, er * .95, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
     } else if (st.blink) {
       c.strokeStyle = dark; c.lineWidth = Math.max(2, er * .45); c.beginPath();
       c.arc(x, ey - er * .5, er * .9, Math.PI * .15, Math.PI * .85); c.stroke();
+    } else if (wor) {
+      c.fillStyle = dark; c.beginPath(); c.ellipse(x, ey - er * .1, er * 1.05, er * 1.3, 0, 0, TAU); c.fill();
+      dot(c, x - er * .3, ey - er * .6, er * .4, "#fff"); dot(c, x + er * .3, ey + er * .2, er * .17, "#fff");
+      c.strokeStyle = dark; c.lineWidth = Math.max(2, er * .38); c.beginPath(); c.moveTo(x - s * 1.1 * er, ey - er * 2.9); c.lineTo(x + s * 1.3 * er, ey - er * 1.7); c.stroke();
     } else {
-      const e = st.worried ? 1.2 : 1, ox = x + st.lx * er * .3, oy = ey + st.ly * er * .25;
+      const ox = x + st.lx * er * .3, oy = ey + st.ly * er * .25;
       if (sclera) { c.fillStyle = "#fff"; c.beginPath(); c.ellipse(x, ey, er * 1.3, er * 1.5, 0, 0, TAU); c.fill(); }
-      c.fillStyle = dark; c.beginPath(); c.ellipse(ox, oy, er * .9 * e, er * 1.15 * e, 0, 0, TAU); c.fill();
+      c.fillStyle = dark; c.beginPath(); c.ellipse(ox, oy, er * .9, er * 1.15, 0, 0, TAU); c.fill();
       dot(c, ox - er * .3, oy - er * .4, er * .36, "#fff");
       dot(c, ox + er * .3, oy + er * .35, er * .16, "#fff");
     }
   }
   const my = ey + er * 1.9;
   c.strokeStyle = dark; c.lineWidth = Math.max(2, er * .4);
-  if (st.happy > 0) {
-    c.fillStyle = "#7a1f1f"; c.beginPath(); c.moveTo(-er * 1.1, my - er * .5);
-    c.quadraticCurveTo(0, my + er * 2.2, er * 1.1, my - er * .5); c.closePath(); c.fill();
-    c.fillStyle = "#ff8a9a"; c.beginPath(); c.ellipse(0, my + er * .55, er * .6, er * .4, 0, 0, TAU); c.fill();
-  } else if (st.worried) {
-    c.fillStyle = "#7a1f1f"; c.beginPath(); c.ellipse(0, my + er * .2, er * .55, er * .7, 0, 0, TAU); c.fill();
-    const sx = ex * 2.1; c.fillStyle = "#7fd3ff"; c.beginPath(); c.moveTo(sx, ey - er * 2.4);
-    c.quadraticCurveTo(sx + er * .9, ey - er * .9, sx, ey - er * .4);
-    c.quadraticCurveTo(sx - er * .9, ey - er * .9, sx, ey - er * 2.4); c.fill();
+  if (sur) {
+    c.fillStyle = "#7a1f1f"; c.beginPath(); c.ellipse(0, my + er * .3, er * .62, er * .9, 0, 0, TAU); c.fill();
+    c.fillStyle = "#ff8a9a"; c.beginPath(); c.ellipse(0, my + er * .7, er * .36, er * .24, 0, 0, TAU); c.fill();
+    c.strokeStyle = dark; c.lineWidth = Math.max(1.8, er * .3);
+    for (const a of [-.55, 0, .55]) { const ax = Math.sin(a) * er * 5.2, ay = ey - er * 3.6 - Math.cos(a) * er * 1.6; c.beginPath(); c.moveTo(ax * .8, ay + er * .5); c.lineTo(ax * 1.05, ay - er * .7); c.stroke(); }
+  } else if (love || happy) {
+    c.fillStyle = "#7a1f1f"; c.beginPath(); c.moveTo(-er * 1.2, my - er * .5);
+    c.quadraticCurveTo(0, my + er * 2.4, er * 1.2, my - er * .5); c.closePath(); c.fill();
+    c.fillStyle = "#ff8a9a"; c.beginPath(); c.ellipse(0, my + er * .6, er * .65, er * .45, 0, 0, TAU); c.fill();
+    if (love) {
+      c.fillStyle = "#ff6f8f"; c.strokeStyle = "#c23a5a"; c.lineWidth = 1.2; c.beginPath(); c.ellipse(er * .55, my + er * 1.55, er * .5, er * .8, .2, 0, TAU); c.fill(); c.stroke();
+      faceHeart(c, er * 4.1, ey - er * 3.6, er * .55); faceHeart(c, -er * 3.6, ey - er * 4.4, er * .4);
+    }
+  } else if (wor) {
+    c.beginPath(); c.moveTo(-er * 1.1, my + er * .5); c.quadraticCurveTo(-er * .55, my - er * .4, 0, my + er * .4); c.quadraticCurveTo(er * .55, my + er * 1.2, er * 1.1, my + er * .3); c.stroke();
+    const sx = ex * 2.1; c.fillStyle = "#7fd3ff"; c.strokeStyle = "rgba(40,110,160,.7)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(sx, ey - er * 2.6);
+    c.quadraticCurveTo(sx + er * 1.1, ey - er * .9, sx, ey - er * .2); c.quadraticCurveTo(sx - er * 1.1, ey - er * .9, sx, ey - er * 2.6); c.fill(); c.stroke();
   } else {
     c.beginPath(); c.arc(0, my - er * .6, er * .9, Math.PI * .2, Math.PI * .8); c.stroke();
   }
@@ -728,7 +750,7 @@ function finishMerge(a, b) {
   if (playing && isBoss(G.level)) { const k = chType(G.level); if (k === "collect" && t === collectTier(G.level)) G.chp = (G.chp || 0) + 1; else if (k === "giant" && t >= 16 && t <= 18) G.chp = (G.chp || 0) + 1; else if (k === "combo") G.chp = Math.max(G.chp || 0, combo); }
   const nb = makeBall(t, x, y), col = TIERS[t].col;
   nb.vx = (a.vx + b.vx) / 2; nb.vy = (a.vy + b.vy) / 2 - 40; nb.age = Math.max(a.age, b.age);
-  nb.sc = .55; nb.p = -.12; nb.happy = 1.3; G.balls.push(nb);
+  nb.sc = .55; nb.p = -.12; nb.happy = 1.3; nb.sur = .5; G.balls.push(nb);
   const isNew = !G.discovered.has(t); G.discovered.add(t); if (isNew) saveProgress();
   burst(x, y, col, 12 + t * 3, 170 + t * 20); burst(x, y, "#fff", 6 + t, 140 + t * 15, "star");
   G.rings.push({ x, y, r0: nb.r * .6, r1: nb.r * 1.9 + 10, life: .38, max: .38, col, w: 5 });
@@ -1043,7 +1065,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 33";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + (savedDeliv > 0 ? "Pizzas livrées: " + savedDeliv + " " + MEDALS.filter(m => savedDeliv >= m[0]).map(m => m[2]).join("") + (medalLv() < MEDALS.length ? " (prochaine médaille: " + MEDALS[medalLv()][0] + ")" : "") + " · " : "") + "version 34";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1103,7 +1125,7 @@ function update(dt) {
   let over = false, topY = 1e9;
   for (const b of G.balls) {
     if (b.age > .6 && b.y - b.r < topY) topY = b.y - b.r;
-    b.age += dt; b.happy = Math.max(0, b.happy - dt);
+    b.age += dt; b.happy = Math.max(0, b.happy - dt); if (b.sur > 0) b.sur -= dt; if (b.love > 0) b.love -= dt;
     b.pv += (-300 * b.p - 14 * b.pv) * dt; b.p += b.pv * dt; b.p = Math.max(-.4, Math.min(.35, b.p));
     b.scv += (-260 * (b.sc - 1) - 11 * b.scv) * dt; b.sc += b.scv * dt;
     b.blinkT -= dt; if (b.blinkT < -.12) b.blinkT = 1.5 + Math.random() * 3;
@@ -1163,7 +1185,7 @@ function star(c, x, y, s, rot) {
 function ballState(b) {
   return {
     lx: Math.max(-1, Math.min(1, b.vx / 300)), ly: Math.max(-1, Math.min(1, b.vy / 400)),
-    blink: b.blinkT < 0, happy: b.happy, worried: G.state !== "menu" && b.y - b.r < DANGER + 70 && b.age > 1.2
+    blink: b.blinkT < 0, happy: b.happy, sur: b.sur, love: b.love, worried: G.state !== "menu" && b.y - b.r < DANGER + 70 && b.age > 1.2
   };
 }
 function render() {
@@ -1567,7 +1589,7 @@ function handleFeeds() {
     if (p.dead || f.dead || p.mg || f.mg || G.state !== "playing") continue;
     f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
     const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
-    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; sfx.merge(f.tier, 1);
+    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; p.love = 1.2; sfx.merge(f.tier, 1);
     if (p.feed >= feedNeed()) { if (p.tier === 8 || (p.tier === 9 && !(isBoss(G.level) && chType(G.level) === "deliv"))) evolvePizza(p); else deliverPizza(p, false); }
   }
 }
