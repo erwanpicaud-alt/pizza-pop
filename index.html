@@ -1104,7 +1104,8 @@ function levelComplete() {
   const nsp = Object.entries(SPEC_LV).find(([t, l]) => l === next); if (nsp) nm += "Une pièce spéciale arrive: " + TIERS[nsp[0]].n + "! ";
   const nob = Object.entries(OBST_LV).find(([t, l]) => l === next); if (nob) nm += "Coup de feu: " + TIERS[nob[0]].n + " envahit le plat! "; else if (isBoss(next)) nm += "Le prochain niveau est un coup de feu: un défi t'attend (plat étroit)! ";
   if (isBoss(G.level)) { addScore(1500); nm = "Coup de feu passé! +1500 points et un basilic doré t'attend. " + nm; }
-  document.getElementById("lv-text").textContent = nm + "Les petits ingrédients seront servis, mais les gros restent dans le plat: garde-les pour faire de grosses pizzas!";
+  const starTxt = stars === 3 ? "3 étoiles: ta pile est restée bien basse! " : stars === 2 ? "2 étoiles: la pile est montée assez haut. Reste sous la moitié du plat pour en avoir 3. " : "1 étoile: tu as frôlé la ligne! Reste sous la moitié du plat pour en avoir 3. ";
+  document.getElementById("lv-text").textContent = starTxt + nm + "Les petits ingrédients seront servis, mais les gros restent dans le plat: garde-les pour faire de grosses pizzas!";
   setTimeout(() => { if (G.state === "levelup") show("ov-level"); }, 700);
 }
 /* les gros ingredients restent d'un niveau a l'autre, les petits sont "servis" */
@@ -1145,7 +1146,7 @@ function gameOver() {
 
 /* ---------- comment jouer + astuces ---------- */
 const HOW = [
-  ["Le but", [["🎯", "Remplis la barre d'objectif", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin."], ["⚠️", "Ne laisse pas le plat déborder", "Si la pile dépasse la ligne limite, c'est perdu."]]],
+  ["Le but", [["⭐", "Les étoiles", "À la fin d'un niveau, tu gagnes 1 à 3 étoiles selon la hauteur de ta pile: 3 étoiles si elle reste sous la moitié du plat, 2 si elle monte moins haut que les trois quarts, 1 si tu frôles la ligne. Elles ne servent qu'à te défier: rejoue un niveau pour décrocher les 3."], ["🎯", "Remplis la barre d'objectif", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin."], ["⚠️", "Ne laisse pas le plat déborder", "Si la pile dépasse la ligne limite, c'est perdu."]]],
   ["Les bases", [["👆", "Lâcher une pièce", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace)."], ["✨", "Fusionner", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'à la pizza, la royale, les pizzas géantes et la Pizza du Chef."], ["🔥", "Combos", "Enchaîne les fusions vite: les points se multiplient."]]],
   ["Les pizzas", [["🍕", "Elles mangent", "Une pizza avale les petits ingrédients qui la touchent (olives, basilics, tomates, champignons). Quand elle est pleine, elle grandit."], ["🚚", "Les livraisons", "Une pizza géante pleine est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO en livre une pour te dépanner (elle ne compte pas dans tes livraisons)."]]],
   ["Les extras", [["📦", "La réserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté."], ["🌶️", "Pièces spéciales", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place."], ["🔥", "Coup de feu", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une pizza géante ou un gros combo."], ["🏅", "Trophées", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients."]]]
@@ -1187,7 +1188,7 @@ function openTrophy() {
   MEDALS.forEach((m, i) => row(m[2], "Médaille " + (m[1] === "bronze" ? "de bronze" : m[1] === "argent" ? "d'argent" : "d'or"), m[0] + " pizzas livrées", medalLv() <= i));
   h("Étoiles");
   const vals = Object.values(savedStars), total = vals.reduce((a, b) => a + b, 0), three = vals.filter(v => v >= 3).length;
-  row("⭐", total + " étoiles", three + " niveau" + (three > 1 ? "x" : "") + " à 3 étoiles. Garde la pile bien basse pour en gagner 3!");
+  row("⭐", total + " étoiles", three + " niveau" + (three > 1 ? "x" : "") + " à 3 étoiles. Pour en avoir 3: finis le niveau avec la pile sous la moitié du plat (2 étoiles sous les trois quarts).");
   h("Album des ingrédients: " + ALBUM.filter(i => G.discovered.has(i)).length + " / " + ALBUM.length);
   const grid = document.createElement("div"); grid.className = "grid"; grid.style.maxWidth = "100%";
   for (const i of ALBUM) {
@@ -1237,7 +1238,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 39";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 40";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
