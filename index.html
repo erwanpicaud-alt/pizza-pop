@@ -104,7 +104,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
   <div class="ov show" id="ov-menu">
     <div class="lang"><button id="lang-fr" aria-label="Français"><svg viewBox="0 0 30 20" width="30" height="20"><rect width="10" height="20" fill="#2447b8"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#e4262f"/></svg></button><button id="lang-en" aria-label="English"><svg viewBox="0 0 60 40" width="30" height="20"><rect width="60" height="40" fill="#1f3a8a"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#d6222f" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#d6222f" stroke-width="8"/></svg></button></div>
     <canvas id="logo" width="880" height="540"></canvas>
-    <span class="tag">Fusionne les ingrédients, jusqu'à la pizza du Chef 👨‍🍳</span>
+    <span class="tag">Fusionne les ingrédients, jusqu'à la Pizza Reine 👑</span>
     <div class="how">
       <div><b>👆</b>Glisse pour viser, relâche pour lâcher</div>
       <div><b>✨</b>Deux identiques fusionnent</div>
@@ -170,7 +170,7 @@ button.big:active{transform:translateY(.15em);box-shadow:0 .05em 0 #a82a16}
 let LANG = "fr";
 try { const v = localStorage.getItem("pizzapop_lang"); LANG = v === "en" || v === "fr" ? v : (/^fr/i.test(navigator.language || "fr") ? "fr" : "en"); } catch (e) {}
 document.documentElement.lang = LANG === "en" ? "en-GB" : "fr";
-const EN = {"SCORE": "SCORE", "Fais se toucher deux ingrédients identiques: ils fusionnent en celui d'après.": "Get two identical ingredients to touch: they merge into the next one.", "Fusionne les ingrédients, jusqu'à la pizza du Chef 👨‍🍳": "Merge the ingredients all the way up to the Chef's pizza 👨‍🍳", "Glisse pour viser, relâche pour lâcher": "Drag to aim, let go to drop", "Deux identiques fusionnent": "Two matching ones merge", "Ne laisse pas le plat déborder": "Don't let the dish overflow", "Clavier: ← → et espace · 📖 les ingrédients · 🔊 musique et sons": "Keyboard: ← → and space · 📖 ingredients · 🔊 music and sounds", "Jouer": "Play", "Reprendre": "Resume", "Nouvelle partie": "New game", "Choisir un niveau": "Choose a level", "Comment jouer": "How to play", "Mes trophées": "My trophies", "Fermer": "Close", "Retour": "Back", "Niveau suivant": "Next level", "Rejouer": "Play again", "Tout recommencer à zéro": "Start again from scratch", "Continuer la partie": "Continue game", "Les niveaux que tu as atteints sont ouverts.": "The levels you've reached are unlocked.", "Niveau réussi!": "Level complete!", "Le plat déborde!": "The dish has overflowed!", "Les ingrédients": "The ingredients", "Mamma mia! Ça déborde!": "Mamma mia! It's overflowing!", "Madonna! Trop de pizza!": "Madonna! Too much pizza!", "Oh là là, le plat déborde!": "Oh dear, the dish is overflowing!", "Son": "Sound", "Son coupé": "Sound off", "Musique et effets": "Music and effects", "Effets seulement": "Effects only", "Guide des ingrédients": "Ingredient guide", "RÉSERVE": "RESERVE", "SUIVANT": "NEXT", "Devant la pizzeria": "Outside the pizzeria", "Naples et le Vésuve": "Naples and Vesuvius", "Terrasse en Italie": "Italian terrace", "Rome et le Colisée": "Rome and the Colosseum", "Four à bois": "Wood-fired oven", "Venise et sa gondole": "Venice and its gondola", "Florence et son Duomo": "Florence and its Duomo", "Potager de basilic": "Basil garden", "Pise et sa tour penchée": "Pisa and its leaning tower", "Fête de rue": "Street party", "Collines de Toscane": "Tuscan hills", "Marché coloré": "Colourful market", "Cuisine de nuit": "Night kitchen", "Côte amalfitaine": "Amalfi Coast", "Palais royal": "Royal palace", "Olive noire": "Black olive", "Basilic": "Basil", "Tomate": "Tomato", "Champignon": "Mushroom", "Oignon rouge": "Red onion", "Poivron vert": "Green pepper", "Mozzarella": "Mozzarella", "Pepperoni": "Pepperoni", "Pizza": "Pizza", "Pizza royale": "Royal pizza", "Piment explosif": "Explosive chilli", "Ail magique": "Magic garlic", "Basilic doré": "Golden basil", "Ananas controversé": "Controversial pineapple", "Anchois": "Anchovy", "Parmesan doré": "Golden Parmesan", "Pizza 4 fromages": "Four-cheese pizza", "Calzone doré": "Golden calzone", "Pizza géante": "Giant pizza", "Pizza du Chef": "Chef's pizza", "Petite part": "Small slice", "Part de pizza": "Pizza slice", "Demi-pizza": "Half pizza", "La plus petite. Elle tombe souvent: fais-en des basilics.": "The smallest. It drops often: turn them into basils.", "Une feuille fraîche. 2 basilics → une tomate.": "A fresh leaf. 2 basils → a tomato.", "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle grandit.": "2 × Pizza → the Royal pizza (+600 points). It also eats the small ingredients touching it: at 6, it grows.", "Explose au contact: détruit les petits ingrédients autour de lui et repousse les gros. Il n'arrive que quand le plat est presque plein: ta délivrance!": "Explodes on contact: destroys the small ingredients around it and pushes the big ones away. It only turns up when the dish is nearly full: your lifeline!", "Pose-le sur un ingrédient: tous ceux du même type disparaissent (points ×1,5). Il efface aussi les obstacles.": "Drop it on an ingredient: all the others of the same type disappear (points ×1.5). It also clears obstacles.", "Joker: touche n'importe quel ingrédient et le fait évoluer d'un cran.": "Joker: touch any ingredient and it moves up a step.", "Obstacle des niveaux « coup de feu »: il ne fusionne avec rien. Une grosse fusion (à partir de l'oignon) juste à côté le fait éclater, l'ail et le piment aussi.": "Obstacle in the “rush hour” levels: it won't merge with anything. A big merge (from the onion up) right next to it makes it burst, as do garlic and chilli.", "Obstacle des niveaux « coup de feu »: petit mais têtu, il ne fusionne pas. Une grosse fusion à côté le fait éclater, l'ail et le piment aussi.": "Obstacle in the “rush hour” levels: small but stubborn, it won't merge. A big merge next to it makes it burst, as do garlic and chilli.", "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin).": "Touch an ingredient: all your points are doubled for 12 seconds (Feast).", "Cheddar, bleu, mozzarella et mimolette.": "Cheddar, blue cheese, mozzarella and Mimolette.", "La pizza pliée, bien dorée.": "The folded pizza, nicely golden.", "Sur sa pelle, avec le drapeau d'Italie.": "On its peel, with the Italian flag.", "Le chef-d'œuvre, tout au sommet!": "The masterpiece, right at the top!", "Une petite part de pizza. 2 petites parts → une part.": "A small slice of pizza. 2 small slices → a slice.", "2 parts → une demi-pizza. Une part + une demi-pizza → une pizza entière.": "2 slices → a half pizza. A slice + a half pizza → a whole pizza.", "2 demi-pizzas (ou une demi-pizza + une part) → une pizza entière.": "2 half pizzas (or a half pizza + a slice) → a whole pizza.", "Le sommet du jeu! Dès qu'elle apparaît: +4000 points et le niveau est réussi.": "The top of the game! As soon as it appears: +4000 points and the level is complete.", "Ta délivrance: il souffle les voisins!": "Your lifeline: it blasts the neighbours away!", "Efface tous les ingrédients du même type": "Clears every ingredient of the same type", "Fait évoluer n'importe quel ingrédient": "Upgrades any ingredient", "Ne fusionne pas: fais éclater avec une grosse fusion à côté": "Won't merge: burst it with a big merge next to it", "Points ×2 pendant 12 secondes": "Points ×2 for 12 seconds", "2 identiques fusionnent: petite part → part → demi → pizza": "Two matching ones merge: small slice → slice → half → pizza", "Les ingrédients (par ordre de taille)": "Ingredients (smallest to biggest)", "Les parts de pizza": "Pizza slices", "Les pizzas géantes": "Giant pizzas", "Pièces spéciales": "Special pieces", "Obstacles": "Obstacles", "???": "???", "Obstacle: tu le découvriras en jouant": "Obstacle: you'll find out as you play", "Pièce spéciale: à découvrir": "Special piece: yet to discover", "Pas encore découvert: fusionne pour le voir": "Not discovered yet: merge to see it", "Deux ingrédients identiques fusionnent en celui d'après. Les règles complètes sont dans « Comment jouer ».": "Two identical ingredients merge into the next one. The full rules are in “How to play”.", "Le but": "The aim", "Remplis la barre d'objectif": "Fill the goal bar", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin.": "Merge ingredients to score points. Bar full: level complete. The levels go on forever.", "Si la pile dépasse la ligne limite, c'est perdu.": "If the pile goes over the limit line, you lose.", "Les étoiles": "Stars", "À la fin d'un niveau, tu gagnes 1 à 3 étoiles selon la hauteur de ta pile: 3 étoiles si elle reste sous la moitié du plat, 2 si elle monte moins haut que les trois quarts, 1 si tu frôles la ligne. Elles ne servent qu'à te défier: rejoue un niveau pour décrocher les 3.": "At the end of a level you earn 1 to 3 stars depending on how high your pile got: 3 stars if it stays below half the dish, 2 if it stays below three quarters, 1 if you scrape the line. They're just there to challenge you: replay a level to get all 3.", "Les bases": "The basics", "Lâcher une pièce": "Dropping a piece", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace).": "Drag to aim, let go to drop it (keyboard: ← → and space).", "Fusionner": "Merging", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'à la pizza, la royale, les pizzas géantes et la Pizza du Chef.": "Two identical ingredients that touch become the next one: olive, basil, tomato… all the way up to the pizza, the royal, the giant pizzas and the Chef's pizza.", "Combos": "Combos", "Enchaîne les fusions vite: les points se multiplient.": "Chain merges quickly: your points multiply.", "Les pizzas": "Pizzas", "Elles mangent": "They eat", "Une pizza avale les petits ingrédients qui la touchent (olives, basilics, tomates, champignons). Quand elle est pleine, elle grandit.": "A pizza swallows the small ingredients touching it (olives, basils, tomatoes, mushrooms). When it's full, it grows.", "Les livraisons": "Deliveries", "Une pizza géante pleine est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO en livre une pour te dépanner (elle ne compte pas dans tes livraisons).": "A full giant pizza gets delivered: big bonus! If the dish is nearly full, Pizza YOLO delivers one to bail you out (it doesn't count towards your deliveries).", "Les extras": "Extras", "La réserve": "The reserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté.": "Tap the RESERVE box (or press C) to set a piece aside.", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place.": "Golden basil: upgrades any ingredient. Garlic: clears one type of ingredient. Chilli: turns up when the dish is nearly full and makes room.", "Coup de feu": "Rush hour", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une pizza géante ou un gros combo.": "Every 5 levels, a challenge replaces the score goal: deliver pizzas, make a specific ingredient, a giant pizza or a big combo.", "Trophées": "Trophies", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients.": "Stars on every level, medals at 10, 50 and 100 pizzas delivered, and the ingredient album.", "Les pizzas mangent les petits ingrédients!": "Pizzas eat the small ingredients!", "Quand elle est pleine, elle grandit!": "When it's full, it grows!", "RÉSERVE garde une pièce de côté": "RESERVE keeps a piece aside", "Tous les 5 niveaux: un défi spécial!": "Every 5 levels: a special challenge!", "Records": "Records", "Joue une partie pour battre ton record!": "Play a game to beat your record!", "Médailles de livraison": "Delivery medals", "Étoiles": "Stars", "Toutes les médailles sont à toi!": "All the medals are yours!", "Pour en avoir 3: finis le niveau avec la pile sous la moitié du plat (2 étoiles sous les trois quarts).": "To get 3: finish the level with the pile below half the dish (2 stars below three quarters).", "De nouveaux ingrédients vont tomber.": "New ingredients are about to drop.", "Le prochain niveau est un coup de feu: un défi t'attend (plat étroit)!": "The next level is a rush hour: a challenge awaits (narrow dish)!", "Coup de feu passé!": "Rush hour survived!", "+1500 points et un basilic doré t'attend.": "+1500 points and a golden basil await you.", "Les petits ingrédients seront servis, mais les gros restent dans le plat: garde-les pour faire de grosses pizzas!": "The small ingredients will be served, but the big ones stay in the dish: keep them to make big pizzas!", "3 étoiles: ta pile est restée bien basse!": "3 stars: your pile stayed nice and low!", "2 étoiles: la pile est montée assez haut.": "2 stars: the pile got quite high.", "1 étoile: tu as frôlé la ligne!": "1 star: you almost touched the line!", "Reste sous la moitié du plat pour en avoir 3.": "Stay below half the dish to get 3.", "On reprend!": "Picking up where you left off!", "Pizza royale! +600": "Royal pizza! +600", "Pizza du Chef! +4000": "Chef's pizza! +4000", "Festin! Points ×2": "Feast! Points ×2", "Miam!": "Yum!", "Délicieux!": "Delicious!", "Magnifique!": "Gorgeous!", "Pizzas livrées": "Pizzas delivered", "Pizzas géantes créées": "Giant pizzas made", "Meilleur combo": "Best combo", "crée une pizza géante!": "make a giant pizza!", "Français": "Français", "English (UK)": "English (UK)"};
+const EN = {"SCORE": "SCORE", "Fais se toucher deux ingrédients identiques: ils fusionnent en celui d'après.": "Get two identical ingredients to touch: they merge into the next one.", "Fusionne les ingrédients, jusqu'à la pizza du Chef 👨‍🍳": "Merge the ingredients all the way up to the Chef's pizza 👨‍🍳", "Glisse pour viser, relâche pour lâcher": "Drag to aim, let go to drop", "Deux identiques fusionnent": "Two matching ones merge", "Ne laisse pas le plat déborder": "Don't let the dish overflow", "Clavier: ← → et espace · 📖 les ingrédients · 🔊 musique et sons": "Keyboard: ← → and space · 📖 ingredients · 🔊 music and sounds", "Jouer": "Play", "Reprendre": "Resume", "Nouvelle partie": "New game", "Choisir un niveau": "Choose a level", "Comment jouer": "How to play", "Mes trophées": "My trophies", "Fermer": "Close", "Retour": "Back", "Niveau suivant": "Next level", "Rejouer": "Play again", "Tout recommencer à zéro": "Start again from scratch", "Continuer la partie": "Continue game", "Les niveaux que tu as atteints sont ouverts.": "The levels you've reached are unlocked.", "Niveau réussi!": "Level complete!", "Le plat déborde!": "The dish has overflowed!", "Les ingrédients": "The ingredients", "Mamma mia! Ça déborde!": "Mamma mia! It's overflowing!", "Madonna! Trop de pizza!": "Madonna! Too much pizza!", "Oh là là, le plat déborde!": "Oh dear, the dish is overflowing!", "Son": "Sound", "Son coupé": "Sound off", "Musique et effets": "Music and effects", "Effets seulement": "Effects only", "Guide des ingrédients": "Ingredient guide", "RÉSERVE": "RESERVE", "SUIVANT": "NEXT", "Devant la pizzeria": "Outside the pizzeria", "Naples et le Vésuve": "Naples and Vesuvius", "Terrasse en Italie": "Italian terrace", "Rome et le Colisée": "Rome and the Colosseum", "Four à bois": "Wood-fired oven", "Venise et sa gondole": "Venice and its gondola", "Florence et son Duomo": "Florence and its Duomo", "Potager de basilic": "Basil garden", "Pise et sa tour penchée": "Pisa and its leaning tower", "Fête de rue": "Street party", "Collines de Toscane": "Tuscan hills", "Marché coloré": "Colourful market", "Cuisine de nuit": "Night kitchen", "Côte amalfitaine": "Amalfi Coast", "Palais royal": "Royal palace", "Olive noire": "Black olive", "Basilic": "Basil", "Tomate": "Tomato", "Champignon": "Mushroom", "Oignon rouge": "Red onion", "Poivron vert": "Green pepper", "Mozzarella": "Mozzarella", "Pepperoni": "Pepperoni", "Pizza": "Pizza", "Pizza royale": "Royal pizza", "Piment explosif": "Explosive chilli", "Ail magique": "Magic garlic", "Basilic doré": "Golden basil", "Ananas controversé": "Controversial pineapple", "Anchois": "Anchovy", "Parmesan doré": "Golden Parmesan", "Pizza 4 fromages": "Four-cheese pizza", "Calzone doré": "Golden calzone", "Pizza géante": "Giant pizza", "Pizza du Chef": "Chef's pizza", "Petite part": "Small slice", "Part de pizza": "Pizza slice", "Demi-pizza": "Half pizza", "La plus petite. Elle tombe souvent: fais-en des basilics.": "The smallest. It drops often: turn them into basils.", "Une feuille fraîche. 2 basilics → une tomate.": "A fresh leaf. 2 basils → a tomato.", "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle grandit.": "2 × Pizza → the Royal pizza (+600 points). It also eats the small ingredients touching it: at 6, it grows.", "Explose au contact: détruit les petits ingrédients autour de lui et repousse les gros. Il n'arrive que quand le plat est presque plein: ta délivrance!": "Explodes on contact: destroys the small ingredients around it and pushes the big ones away. It only turns up when the dish is nearly full: your lifeline!", "Pose-le sur un ingrédient: tous ceux du même type disparaissent (points ×1,5). Il efface aussi les obstacles.": "Drop it on an ingredient: all the others of the same type disappear (points ×1.5). It also clears obstacles.", "Joker: touche n'importe quel ingrédient et le fait évoluer d'un cran.": "Joker: touch any ingredient and it moves up a step.", "Obstacle des niveaux « coup de feu »: il ne fusionne avec rien. Une grosse fusion (à partir de l'oignon) juste à côté le fait éclater, l'ail et le piment aussi.": "Obstacle in the “rush hour” levels: it won't merge with anything. A big merge (from the onion up) right next to it makes it burst, as do garlic and chilli.", "Obstacle des niveaux « coup de feu »: petit mais têtu, il ne fusionne pas. Une grosse fusion à côté le fait éclater, l'ail et le piment aussi.": "Obstacle in the “rush hour” levels: small but stubborn, it won't merge. A big merge next to it makes it burst, as do garlic and chilli.", "Touche un ingrédient: tous tes points sont doublés pendant 12 secondes (Festin).": "Touch an ingredient: all your points are doubled for 12 seconds (Feast).", "Cheddar, bleu, mozzarella et mimolette.": "Cheddar, blue cheese, mozzarella and Mimolette.", "La pizza pliée, bien dorée.": "The folded pizza, nicely golden.", "Sur sa pelle, avec le drapeau d'Italie.": "On its peel, with the Italian flag.", "Le chef-d'œuvre, tout au sommet!": "The masterpiece, right at the top!", "Une petite part de pizza. 2 petites parts → une part.": "A small slice of pizza. 2 small slices → a slice.", "2 parts → une demi-pizza. Une part + une demi-pizza → une pizza entière.": "2 slices → a half pizza. A slice + a half pizza → a whole pizza.", "2 demi-pizzas (ou une demi-pizza + une part) → une pizza entière.": "2 half pizzas (or a half pizza + a slice) → a whole pizza.", "Le sommet du jeu! Dès qu'elle apparaît: +4000 points et le niveau est réussi.": "The top of the game! As soon as it appears: +4000 points and the level is complete.", "Ta délivrance: il souffle les voisins!": "Your lifeline: it blasts the neighbours away!", "Efface tous les ingrédients du même type": "Clears every ingredient of the same type", "Fait évoluer n'importe quel ingrédient": "Upgrades any ingredient", "Ne fusionne pas: fais éclater avec une grosse fusion à côté": "Won't merge: burst it with a big merge next to it", "Points ×2 pendant 12 secondes": "Points ×2 for 12 seconds", "2 identiques fusionnent: petite part → part → demi → pizza": "Two matching ones merge: small slice → slice → half → pizza", "Les ingrédients (par ordre de taille)": "Ingredients (smallest to biggest)", "Les parts de pizza": "Pizza slices", "Les pizzas géantes": "Giant pizzas", "Pièces spéciales": "Special pieces", "Obstacles": "Obstacles", "???": "???", "Obstacle: tu le découvriras en jouant": "Obstacle: you'll find out as you play", "Pièce spéciale: à découvrir": "Special piece: yet to discover", "Pas encore découvert: fusionne pour le voir": "Not discovered yet: merge to see it", "Deux ingrédients identiques fusionnent en celui d'après. Les règles complètes sont dans « Comment jouer ».": "Two identical ingredients merge into the next one. The full rules are in “How to play”.", "Le but": "The aim", "Remplis la barre d'objectif": "Fill the goal bar", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin.": "Merge ingredients to score points. Bar full: level complete. The levels go on forever.", "Si la pile dépasse la ligne limite, c'est perdu.": "If the pile goes over the limit line, you lose.", "Les étoiles": "Stars", "À la fin d'un niveau, tu gagnes 1 à 3 étoiles selon la hauteur de ta pile: 3 étoiles si elle reste sous la moitié du plat, 2 si elle monte moins haut que les trois quarts, 1 si tu frôles la ligne. Elles ne servent qu'à te défier: rejoue un niveau pour décrocher les 3.": "At the end of a level you earn 1 to 3 stars depending on how high your pile got: 3 stars if it stays below half the dish, 2 if it stays below three quarters, 1 if you scrape the line. They're just there to challenge you: replay a level to get all 3.", "Les bases": "The basics", "Lâcher une pièce": "Dropping a piece", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace).": "Drag to aim, let go to drop it (keyboard: ← → and space).", "Fusionner": "Merging", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'aux pizzas: Margherita, Diavola, 4 fromages, calzone et Pizza Reine.": "Two identical ingredients that touch become the next one: olive, basil, tomato… all the way to the pizzas: Margherita, Diavola, four-cheese, calzone and Queen Pizza.", "Combos": "Combos", "Enchaîne les fusions vite: les points se multiplient.": "Chain merges quickly: your points multiply.", "Les pizzas": "Pizzas", "Elles mangent": "They eat", "Une pizza avale les petits ingrédients qui la touchent (olives, basilics, tomates, champignons). Quand elle est pleine, elle grandit.": "A pizza swallows the small ingredients touching it (olives, basils, tomatoes, mushrooms). When it's full, it grows.", "Les livraisons": "Deliveries", "Une Pizza Reine dont la recette est complète est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO livre une pizza pour te dépanner (elle ne compte pas dans tes livraisons).": "A Queen Pizza with a complete recipe gets delivered: big bonus! If the dish is nearly full, Pizza YOLO delivers a pizza to bail you out (it doesn't count towards your deliveries).", "Les extras": "Extras", "La réserve": "The reserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté.": "Tap the RESERVE box (or press C) to set a piece aside.", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place.": "Golden basil: upgrades any ingredient. Garlic: clears one type of ingredient. Chilli: turns up when the dish is nearly full and makes room.", "Coup de feu": "Rush hour", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une grande pizza ou un gros combo.": "Every 5 levels, a challenge replaces the score goal: deliver pizzas, make a specific ingredient, a big pizza or a big combo.", "Trophées": "Trophies", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients.": "Stars on every level, medals at 10, 50 and 100 pizzas delivered, and the ingredient album.", "Les pizzas mangent les petits ingrédients!": "Pizzas eat the small ingredients!", "Quand elle est pleine, elle grandit!": "When it's full, it grows!", "RÉSERVE garde une pièce de côté": "RESERVE keeps a piece aside", "Tous les 5 niveaux: un défi spécial!": "Every 5 levels: a special challenge!", "Records": "Records", "Joue une partie pour battre ton record!": "Play a game to beat your record!", "Médailles de livraison": "Delivery medals", "Étoiles": "Stars", "Toutes les médailles sont à toi!": "All the medals are yours!", "Pour en avoir 3: finis le niveau avec la pile sous la moitié du plat (2 étoiles sous les trois quarts).": "To get 3: finish the level with the pile below half the dish (2 stars below three quarters).", "De nouveaux ingrédients vont tomber.": "New ingredients are about to drop.", "Le prochain niveau est un coup de feu: un défi t'attend (plat étroit)!": "The next level is a rush hour: a challenge awaits (narrow dish)!", "Coup de feu passé!": "Rush hour survived!", "+1500 points et un basilic doré t'attend.": "+1500 points and a golden basil await you.", "Les petits ingrédients seront servis, mais les gros restent dans le plat: garde-les pour faire de grosses pizzas!": "The small ingredients will be served, but the big ones stay in the dish: keep them to make big pizzas!", "3 étoiles: ta pile est restée bien basse!": "3 stars: your pile stayed nice and low!", "2 étoiles: la pile est montée assez haut.": "2 stars: the pile got quite high.", "1 étoile: tu as frôlé la ligne!": "1 star: you almost touched the line!", "Reste sous la moitié du plat pour en avoir 3.": "Stay below half the dish to get 3.", "On reprend!": "Picking up where you left off!", "Pizza Reine! +600": "Queen Pizza! +600", "Double Reine! +4000": "Double Queen! +4000", "Festin! Points ×2": "Feast! Points ×2", "Miam!": "Yum!", "Délicieux!": "Delicious!", "Magnifique!": "Gorgeous!", "Pizzas livrées": "Pizzas delivered", "Pizzas géantes créées": "Giant pizzas made", "Meilleur combo": "Best combo", "crée une pizza géante!": "make a giant pizza!", "Français": "Français", "English (UK)": "English (UK)", "Fusionne les ingrédients, jusqu'à la Pizza Reine 👑": "Merge the ingredients all the way up to the Queen Pizza 👑", "Margherita": "Margherita", "Diavola": "Diavola", "Pizza Reine": "Queen Pizza", "La pizza piquante, avec ses petites cornes.": "The spicy pizza, with its little horns.", "Chaque pizza a sa recette!": "Every pizza has its recipe!", "Recette complète: elle grandit!": "Recipe complete: it grows!", "Grandes pizzas créées": "Big pizzas made", "crée une grande pizza!": "make a big pizza!", "Le sommet de la montée! Sa recette complète, elle est livrée. Deux Reines réunies: +4000 points et le niveau est réussi.": "The top of the ladder! Once its recipe is complete, it's delivered. Two Queens together: +4000 points and the level is complete.", "2 × Margherita → Diavola. Ou complète sa recette et elle grandit.": "2 × Margherita → Diavola. Or complete its recipe and it grows.", "Leurs recettes": "Their recipes", "Chaque pizza mange les ingrédients montrés dans sa bulle. Recette complète: elle grandit.": "Each pizza eats the ingredients shown in its bubble. Recipe complete: it grows."};
 const FLAG_FR = '<svg viewBox="0 0 30 20" width="30" height="20"><rect width="10" height="20" fill="#2447b8"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#e4262f"/></svg>', FLAG_GB = '<svg viewBox="0 0 60 40" width="30" height="20"><rect width="60" height="40" fill="#1f3a8a"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#d6222f" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#d6222f" stroke-width="8"/></svg>';
 const ITAL = ["Bene!","Per un pelo!","Aiuto!", "Bellissimo!", "Bravissimo!", "Buonissimo!", "Che schifo!", "Consegna!", "Mamma mia!", "Perfetto!", "Incredibile!", "Pizzeria", "Pop!"];
 const FIRSTW = {"Olive": "Olive", "Basilic": "Basil", "Tomate": "Tomato", "Champignon": "Mushroom", "Oignon": "Onion", "Poivron": "Pepper", "Mozzarella": "Mozzarella", "Pepperoni": "Pepperoni", "Pizza": "Pizza", "Piment": "Chilli", "Ail": "Garlic", "Ananas": "Pineapple", "Petite": "Small", "Part": "Slice", "Demi-pizza": "Half pizza", "Parmesan": "Parmesan", "Calzone": "Calzone", "Anchois": "Anchovy"};
@@ -211,7 +211,7 @@ const RULES = [
   [/^Coup de feu: (.+)$/, m => "Rush hour: " + T(m[1])],
   [/^livre (\d+) pizzas pleines!$/, m => "deliver " + m[1] + " full pizzas!"],
   [/^crée (\d+) × (.+)!$/, m => "make " + m[1] + " × " + T(m[2]) + "!"],
-  [/^crée (\d+) pizzas géantes!$/, m => "make " + m[1] + " giant pizzas!"],
+  [/^crée (\d+) grandes pizzas!$/, m => "make " + m[1] + " big pizzas!"],
   [/^fais un combo ×(\d+)!$/, m => "pull off a ×" + m[1] + " combo!"],
   [/^(.+) créés$/, m => T(m[1]) + " made"],
   [/^(.+): (\d+) \/ (\d+)$/, m => T(m[1]) + ": " + m[2] + " / " + m[3]],
@@ -611,6 +611,44 @@ function face(c, r, fy, fs, st, sclera) {
   }
   c.restore();
 }
+function ovalBit(c, x, y, rx, ry, rot, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fill(); }
+function cheeseBase(c, r, sauce, cheese) {
+  dot(c, 0, 0, r * .83, sauce); dot(c, 0, 0, r * .73, cheese);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3; dot(c, Math.cos(a) * r * .68, Math.sin(a) * r * .68, r * .115, cheese); }
+}
+function mozzaBit(c, x, y, k) { dot(c, x, y, k, "#e4d9bc"); dot(c, x - k * .08, y - k * .1, k * .86, "#fffaf0"); }
+function olivBit(c, x, y, k) { dot(c, x, y, k, "#2f2743"); dot(c, x, y, k * .42, "#ffd95f"); dot(c, x - k * .45, y - k * .45, k * .18, "rgba(255,255,255,.6)"); }
+function mushBit(c, x, y, s, a) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = "#fff0d4"; c.strokeStyle = "#8a5a30"; c.lineWidth = s * .14; c.lineJoin = "round"; c.beginPath(); c.moveTo(-s, 0); c.bezierCurveTo(-s, -s * 1.2, s, -s * 1.2, s, 0); c.lineTo(s * .3, s * .05); c.lineTo(s * .34, s * .7); c.quadraticCurveTo(0, s * .95, -s * .34, s * .7); c.lineTo(-s * .3, s * .05); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+function margheritaArt(c, r) {
+  body(c, r, "#eeb25c", "#ffd89a", "#d58b34", "#9a5a1c"); cheeseBase(c, r, "#e8493a", "#ffd95f");
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .75, x = Math.cos(a) * r * .57, y = Math.sin(a) * r * .57; dot(c, x, y, r * .14, "#d9301f"); dot(c, x, y, r * .1, "#ff6a52"); }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; mozzaBit(c, Math.cos(a) * r * .57, Math.sin(a) * r * .57, r * .13); ovalBit(c, Math.cos(a + .36) * r * .58, Math.sin(a + .36) * r * .58, r * .11, r * .057, a + 1, "#3f9a3a"); }
+  gloss(c, r);
+}
+function reineArt(c, r) {
+  c.shadowColor = "rgba(255,215,0,.95)"; c.shadowBlur = r * .4;
+  body(c, r, "#ffc93c", "#ffe58a", "#d9971a", "#9a6410"); c.shadowBlur = 0; cheeseBase(c, r, "#e8493a", "#ffd95f");
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + .9; mushBit(c, Math.cos(a) * r * .57, Math.sin(a) * r * .57, r * .13, a + Math.PI / 2); olivBit(c, Math.cos(a + .63) * r * .58, Math.sin(a + .63) * r * .58, r * .07); }
+  mozzaBit(c, -r * .28, -r * .48, r * .09); mozzaBit(c, r * .3, r * .46, r * .09);
+  gloss(c, r);
+}
+function diavolaArt(c, r) {
+  for (const s of [-1, 1]) {   // cornes
+    const g = c.createLinearGradient(0, -r * 1.35, 0, -r * .6); g.addColorStop(0, "#ff6a4a"); g.addColorStop(1, "#a3140c");
+    c.fillStyle = g; c.strokeStyle = "#6e0c06"; c.lineWidth = r * .045; c.lineJoin = "round"; c.beginPath();
+    c.moveTo(s * r * .3, -r * .86); c.quadraticCurveTo(s * r * .48, -r * 1.34, s * r * .86, -r * 1.3); c.quadraticCurveTo(s * r * .7, -r * 1.02, s * r * .72, -r * .62); c.closePath(); c.fill(); c.stroke();
+  }
+  c.strokeStyle = "#b5180f"; c.lineWidth = r * .09; c.lineCap = "round"; c.beginPath(); c.moveTo(r * .7, r * .6); c.quadraticCurveTo(r * 1.3, r * .95, r * 1.22, r * .3); c.stroke();
+  c.fillStyle = "#b5180f"; c.beginPath(); c.moveTo(r * 1.2, r * .08); c.lineTo(r * 1.38, r * .36); c.lineTo(r * 1.06, r * .38); c.closePath(); c.fill();
+  body(c, r, "#eeb25c", "#ffd89a", "#d58b34", "#9a5a1c"); cheeseBase(c, r, "#b81f14", "#ffc93f");
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU - Math.PI / 2 + .45, x = Math.cos(a) * r * .57, y = Math.sin(a) * r * .57, k = r * .155; dot(c, x, y, k, "#c22f22"); dot(c, x, y, k * .8, "#e0503c"); dot(c, x - k * .3, y - k * .25, k * .16, "#f79a86"); }
+  for (const [x, y] of [[-.62, -.1], [.1, .66], [.34, -.5]]) olivBit(c, x * r, y * r, r * .085);
+  gloss(c, r);
+  const er = Math.min(13, r * .62 * .2), ex = r * .62 * .34, ey = r * .06;   // sourcils coquins
+  c.strokeStyle = "#3a1d12"; c.lineWidth = er * .42; c.lineCap = "round";
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * (ex + er * 1.2), ey - er * 2.3); c.lineTo(s * (ex - er * .9), ey - er * 1.3); c.stroke(); }
+  return [.06, .62];
+}
 function pizza(c, r, gold) {
   if (gold) { c.shadowColor = "rgba(255,215,0,.95)"; c.shadowBlur = r * .4; }
   body(c, r, gold ? "#ffc93c" : "#eeb25c", gold ? "#ffe58a" : "#ffd89a", gold ? "#d9971a" : "#d58b34", gold ? "#9a6410" : "#9a5a1c");
@@ -753,7 +791,7 @@ const DRAW = [
     }
     gloss(c, r * .9); return [.05, .9];
   },
-  /* 8 pizza */ (c, r) => { pizza(c, r, false); return [0, .78]; },
+  /* 8 margherita */ (c, r) => { margheritaArt(c, r); return [.03, .6]; },
   /* 9 pizza royale */ (c, r, t) => {
     const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "#fff3a0"); g.addColorStop(.45, "#ffd23a"); g.addColorStop(1, "#d8921a"); return g; };
     const jewel = (x, y, k, col) => { c.fillStyle = col; c.strokeStyle = "#7a4a0a"; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, k, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(x - k * .3, y - k * .3, k * .3, 0, TAU); c.fill(); };
@@ -764,7 +802,7 @@ const DRAW = [
       for (const side of [-1, 1]) { c.save(); c.rotate(side * .55); c.fillStyle = i % 2 ? "#4fb04a" : "#6ccb55"; c.strokeStyle = "#2d7a2c"; c.lineWidth = 2; c.beginPath(); c.ellipse(r * .09, 0, r * .14, r * .06, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); }
       c.restore();
     }
-    pizza(c, r, true);
+    reineArt(c, r);
     // petite couronne doree en haut
     c.save(); c.translate(0, -r * 1.0); c.rotate(-.08); c.lineJoin = "round";
     const pk = [[-.26, .2], [-.13, .3], [0, .42], [.13, .3], [.26, .2]];
@@ -868,8 +906,12 @@ function squash(b, impact) { b.pv += Math.min(impact * .011, 6); }
 
 /* ============================ PHYSIQUE ============================ */
 let mergePairs = [];
-const feedNeed = () => G.level < 10 ? 6 : G.level < 20 ? 7 : 8, FEEDS = [];
-const isFeeder = t => t === 8 || t === 9 || (t >= 16 && t <= 18);   // les pizzas (pas la pizza du Chef) mangent les petits ingredients
+const FEEDS = [];
+/* recettes: ce que chaque pizza de la montee mange (numeros d'ingredients) */
+const RECIPE = { 8: [2, 2, 1, 1, 6], 23: [7, 0, 0, 0], 16: [6, 6], 17: [2, 2, 3, 3, 6], 9: [3, 3, 6, 0, 0] };
+function missing(p) { const m = (RECIPE[p.tier] || []).slice(); for (const t of p.fd || []) { const i = m.indexOf(t); if (i >= 0) m.splice(i, 1); } return m; }
+const isBig = t => t === 16 || t === 17 || t === 9;
+const isFeeder = t => RECIPE[t] !== undefined;   // les pizzas de la montee mangent les ingredients de leur recette
 const COOL = .25;
 function dust(x, y, n, spread) {
   for (let i = 0; i < n; i++) G.parts.push({ x: x + (Math.random() - .5) * spread, y: y - 2, vx: (Math.random() - .5) * 240, vy: -50 - Math.random() * 90, life: .35, max: .35, col: "rgba(255,240,210,.9)", size: 5 + Math.random() * 4, star: false, g: 120, rot: 0 });
@@ -913,8 +955,8 @@ function physics(dt) {
           if (-vn > 560) sfx.bump(-vn);
         }
         if ((isTrig(a.tier) || isTrig(b.tier)) && a.age > .08 && b.age > .08) SPEC_HITS.push([a, b]);
-        if (a.age > .3 && b.age > .3 && !a.mg && !b.mg) { if (isFeeder(a.tier) && b.tier <= 3) FEEDS.push([a, b]); else if (isFeeder(b.tier) && a.tier <= 3) FEEDS.push([b, a]); }
-        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 22 && b.tier >= 20 && b.tier <= 22) || (a.tier === 12 && isChain(b.tier)) || (b.tier === 12 && isChain(a.tier)))) mergePairs.push([a, b]);
+        if (a.age > .3 && b.age > .3 && !a.mg && !b.mg) { if (isFeeder(a.tier) && missing(a).includes(b.tier)) FEEDS.push([a, b]); else if (isFeeder(b.tier) && missing(b).includes(a.tier)) FEEDS.push([b, a]); }
+        if (!a.mg && !b.mg && d < rr + 1.5 && ((a.tier === b.tier && isChain(a.tier)) || (a.tier >= 20 && a.tier <= 22 && b.tier >= 20 && b.tier <= 22) || (a.tier === 12 && isChain(b.tier) && b.tier !== 9) || (b.tier === 12 && isChain(a.tier) && a.tier !== 9))) mergePairs.push([a, b]);
       }
     }
   }
@@ -965,8 +1007,9 @@ function finishMerge(a, b) {
   const playing = G.state === "playing";
   let combo = 1;
   if (playing) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; combo = G.combo; }
+  if (base === 9) { if (playing) openingMerged(combo); chefSay("Bravissimo!", true, "love"); cook(x, y); return; }   // deux Reines: le jackpot
   const t = nextOf(base);
-  if (playing && isBoss(G.level)) { const k = chType(G.level); if (k === "collect" && t === collectTier(G.level)) G.chp = (G.chp || 0) + 1; else if (k === "giant" && t >= 16 && t <= 18) G.chp = (G.chp || 0) + 1; else if (k === "combo") G.chp = Math.max(G.chp || 0, combo); }
+  if (playing && isBoss(G.level)) { const k = chType(G.level); if (k === "collect" && t === collectTier(G.level)) G.chp = (G.chp || 0) + 1; else if (k === "giant" && isBig(t)) G.chp = (G.chp || 0) + 1; else if (k === "combo") G.chp = Math.max(G.chp || 0, combo); }
   const nb = makeBall(t, x, y), col = TIERS[t].col;
   nb.vx = (a.vx + b.vx) / 2; nb.vy = (a.vy + b.vy) / 2 - 40; nb.age = Math.max(a.age, b.age);
   nb.sc = .55; nb.p = -.12; nb.happy = 1.3; nb.sur = .5; G.balls.push(nb); if (playing) openingMerged(combo);
@@ -985,10 +1028,9 @@ function finishMerge(a, b) {
     if (d < range + o.r) { const f = (1 - d / (range + o.r)) * (110 + t * 28); o.vx += dx / d * f; o.vy += dy / d * f; o.pv += f * .01; }
   }
   sfx.merge(t, combo); if (joker) sfx.joker(); if (isNew && playing) sfx.discover();
-  if (t >= 7 && t !== ROYAL && playing) { mascotMood("happy", 1.2); if (t >= 17 && t !== FINAL) chefSay("Mamma mia!", true, "wow"); }
-  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza royale! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
-  if (t === 8 && playing) tip("pizza", "Les pizzas mangent les petits ingrédients!");
-  if (t === FINAL) { nb.dead = true; chefSay("Bravissimo!", true, "love"); cook(x, y); return; }
+  if (t >= 7 && t !== ROYAL && playing) { mascotMood("happy", 1.2); if (t >= 16) chefSay("Mamma mia!", true, "wow"); }
+  if (t === ROYAL && playing) { G.fiesta = 8; G.multT = Math.max(G.multT || 0, 8); chefSay("Perfetto!", true, "love"); addScore(600); floatText(x, y - nb.r - 54, "Pizza Reine! +600", "#ffd45e", 26); confetti(40); sfx.cook(); G.shake = 12; }
+  if (t === 8 && playing) tip("pizza", "Chaque pizza a sa recette!");
   haptic(t >= 5 ? 18 : 8);
   if (playing) {
     const pts = TIERS[t].pts * combo; addScore(pts); G.spulse = .35;
@@ -1002,8 +1044,8 @@ function cook(x, y) {
   burst(x, y, "#ffd700", 50, 420, "star"); burst(x, y, "#fff", 24, 300, "star");
   G.rings.push({ x, y, r0: 20, r1: 220, life: .6, max: .6, col: "#ffd700", w: 8 });
   G.shake = 14; sfx.cook(); haptic([20, 40, 30]);
-  if (G.state === "playing") { addScore(1000); G.spulse = .5; // la pizza du Chef termine le niveau
-    floatText(x, y - 20, "Pizza du Chef! +4000", "#ffd45e", 30); addScore(3000); confetti(80); G.score = Math.max(G.score, goalFor(G.level)); if (isBoss(G.level)) { G.delivLv = 99; G.chp = 99; } }
+  if (G.state === "playing") { addScore(1000); G.spulse = .5; // double Reine: le niveau est termine
+    floatText(x, y - 20, "Double Reine! +4000", "#ffd45e", 30); addScore(3000); confetti(80); G.score = Math.max(G.score, goalFor(G.level)); if (isBoss(G.level)) { G.delivLv = 99; G.chp = 99; } }
 }
 
 /* ============================ JEU ============================ */
@@ -1159,8 +1201,8 @@ const chType = l => CHT[(Math.round(l / 5) - 1) % 4];
 const collectTier = l => Math.min(7, 5 + Math.floor((l - 10) / 20));
 const chNeed = l => { const k = chType(l); return k === "deliv" ? delivNeed(l) : k === "collect" ? 4 : k === "giant" ? 1 + Math.max(0, Math.floor((l - 15) / 20)) : Math.min(7, 3 + Math.ceil(l / 20)); };
 const chProg = () => chType(G.level) === "deliv" ? (G.delivLv || 0) : (G.chp || 0);
-const chLabel = l => { const k = chType(l); return k === "deliv" ? "Pizzas livrées" : k === "collect" ? TIERS[collectTier(l)].n + " créés" : k === "giant" ? "Pizzas géantes créées" : "Meilleur combo"; };
-const chToast = l => { const k = chType(l), n = chNeed(l); return "Coup de feu: " + (k === "deliv" ? "livre " + n + " pizzas pleines!" : k === "collect" ? "crée " + n + " × " + TIERS[collectTier(l)].n + "!" : k === "giant" ? (n > 1 ? "crée " + n + " pizzas géantes!" : "crée une pizza géante!") : "fais un combo ×" + n + "!"); };
+const chLabel = l => { const k = chType(l); return k === "deliv" ? "Pizzas livrées" : k === "collect" ? TIERS[collectTier(l)].n + " créés" : k === "giant" ? "Grandes pizzas créées" : "Meilleur combo"; };
+const chToast = l => { const k = chType(l), n = chNeed(l); return "Coup de feu: " + (k === "deliv" ? "livre " + n + " pizzas pleines!" : k === "collect" ? "crée " + n + " × " + TIERS[collectTier(l)].n + "!" : k === "giant" ? (n > 1 ? "crée " + n + " grandes pizzas!" : "crée une grande pizza!") : "fais un combo ×" + n + "!"); };
 const delivNeed = l => Math.min(4, 2 + Math.floor((l - 5) / 10));   // pizzas a livrer pendant un coup de feu
 let savedStars = {};
 try { savedStars = JSON.parse(localStorage.getItem("pizzapop_stars") || "{}") || {}; } catch (e) {}
@@ -1198,7 +1240,7 @@ function startGame(from, run) {
   if (run) {
     G.score = G.disp = run.score; G.base = run.base || 0; G.multT = run.multT || 0;
     if (TIERS[run.held]) G.heldTier = run.held; if (TIERS[run.next]) G.nextTier = run.next; G.reserve = TIERS[run.res] ? run.res : null; G.delivLv = run.dl || 0; G.chp = run.cp || 0; G.deliv = run.dt || 0;
-    for (const [t, x, y] of run.balls) if (TIERS[t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
+    for (let [t, x, y] of run.balls) if (TIERS[t = t === 18 || t === 19 ? 9 : t]) G.balls.push(makeBall(t, Math.max(L + TIERS[t].r, Math.min(R - TIERS[t].r, x)), Math.min(FLOOR - TIERS[t].r, y)));
     toast("On reprend!");
   } else if (from > 1) { toast("Niveau " + G.level + " · " + BGS[(G.level - 1) % BGS.length].name, "#ffe9b0"); if (isBoss(from)) { toast(chToast(from), "#ff9a8a"); tip("boss", "Tous les 5 niveaux: un défi spécial!"); } else if (from === 2) tip("reserve", "RÉSERVE garde une pièce de côté"); }
   if (!run && from === 1) startOpening();
@@ -1278,9 +1320,9 @@ function gameOver() {
 /* ---------- comment jouer + astuces ---------- */
 const HOW = [
   ["Le but", [["⭐", "Les étoiles", "À la fin d'un niveau, tu gagnes 1 à 3 étoiles selon la hauteur de ta pile: 3 étoiles si elle reste sous la moitié du plat, 2 si elle monte moins haut que les trois quarts, 1 si tu frôles la ligne. Elles ne servent qu'à te défier: rejoue un niveau pour décrocher les 3."], ["🎯", "Remplis la barre d'objectif", "Fais des fusions pour marquer des points. Barre pleine: niveau réussi. Les niveaux se suivent sans fin."], ["⚠️", "Ne laisse pas le plat déborder", "Si la pile dépasse la ligne limite, c'est perdu."]]],
-  ["Les bases", [["👆", "Lâcher une pièce", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace)."], ["✨", "Fusionner", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'à la pizza, la royale, les pizzas géantes et la Pizza du Chef."], ["🔥", "Combos", "Enchaîne les fusions vite: les points se multiplient."]]],
-  ["Les pizzas", [["🍕", "Elles mangent", "Une pizza avale les petits ingrédients qui la touchent (olives, basilics, tomates, champignons). Quand elle est pleine, elle grandit."], ["🚚", "Les livraisons", "Une pizza géante pleine est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO en livre une pour te dépanner (elle ne compte pas dans tes livraisons)."]]],
-  ["Les extras", [["📦", "La réserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté."], ["🌶️", "Pièces spéciales", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place."], ["🔥", "Coup de feu", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une pizza géante ou un gros combo."], ["🏅", "Trophées", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients."]]]
+  ["Les bases", [["👆", "Lâcher une pièce", "Glisse pour viser, relâche pour la lâcher (clavier: ← → et espace)."], ["✨", "Fusionner", "Deux ingrédients identiques qui se touchent deviennent le suivant: olive, basilic, tomate… jusqu'aux pizzas: Margherita, Diavola, 4 fromages, calzone et Pizza Reine."], ["🔥", "Combos", "Enchaîne les fusions vite: les points se multiplient."]]],
+  ["Les pizzas", [["🍕", "Leurs recettes", "Chaque pizza mange les ingrédients montrés dans sa bulle. Recette complète: elle grandit."], ["🚚", "Les livraisons", "Une Pizza Reine dont la recette est complète est livrée: gros bonus! Si le plat est presque plein, Pizza YOLO livre une pizza pour te dépanner (elle ne compte pas dans tes livraisons)."]]],
+  ["Les extras", [["📦", "La réserve", "Touche la case RÉSERVE (ou la touche C) pour garder une pièce de côté."], ["🌶️", "Pièces spéciales", "Basilic doré: fait évoluer n'importe quel ingrédient. Ail: efface un type d'ingrédient. Piment: arrive quand le plat est presque plein et fait de la place."], ["🔥", "Coup de feu", "Tous les 5 niveaux, un défi remplace l'objectif de score: livrer des pizzas, créer un ingrédient précis, une grande pizza ou un gros combo."], ["🏅", "Trophées", "Des étoiles à chaque niveau, des médailles à 10, 50 et 100 pizzas livrées, et l'album des ingrédients."]]]
 ];
 let howReturn = null;
 function openHow() {
@@ -1305,7 +1347,7 @@ function tip(key, txt) {
 }
 
 /* ---------- mes trophees ---------- */
-const ALBUM = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 21, 22];
+const ALBUM = [0, 1, 2, 3, 4, 5, 6, 7, 8, 23, 16, 17, 9, 10, 11, 12, 13, 21, 22];
 let trophyReturn = null;
 function openTrophy() {
   const cur = document.querySelector(".ov.show"); trophyReturn = cur ? cur.id : "ov-menu";
@@ -1338,12 +1380,11 @@ function openGuide() {
   guideReturn = document.querySelector(".ov.show") ? document.querySelector(".ov.show").id : null;
   const grid = document.getElementById("guide-grid"); grid.innerHTML = "";
   const role = i => {
-    if (i === FINAL) return "Le sommet du jeu! Dès qu'elle apparaît: +4000 points et le niveau est réussi.";
-    if (i === ROYAL) return "2 × Pizza royale → " + TIERS[16].n + ". Le premier gros bonus: +600 points dès qu'elle apparaît!";
+    if (i === ROYAL) return "Le sommet de la montée! Sa recette complète, elle est livrée. Deux Reines réunies: +4000 points et le niveau est réussi.";
     return "2 × " + TIERS[i].n + " → " + TIERS[nextOf(i)].n + ". Rapporte " + TIERS[nextOf(i)].pts + " points.";
   };
-  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Pizza → la Pizza royale (+600 points). Elle mange aussi les petits ingrédients qui la touchent: à 6, elle grandit." };
-  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["Les parts de pizza", [21, 22]], ["Les pizzas géantes", [16, 17, 18, 19]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13]]];
+  const FULL = { 0: "La plus petite. Elle tombe souvent: fais-en des basilics.", 1: "Une feuille fraîche. 2 basilics → une tomate.", 8: "2 × Margherita → Diavola. Ou complète sa recette et elle grandit." };
+  const sections = [["Les ingrédients (par ordre de taille)", [0, 1, 2, 3, 4, 5, 6, 7]], ["Les parts de pizza", [21, 22]], ["Les pizzas", [8, 23, 16, 17, 9]], ["Pièces spéciales", [10, 11, 12]], ["Obstacles", [13]]];
   for (const [title, ids] of sections) {
     const h = document.createElement("h3"); h.textContent = title; grid.appendChild(h);
     for (const i of ids) {
@@ -1369,7 +1410,7 @@ document.getElementById("btn-retry").onclick = () => startGame(G.level);
 document.getElementById("btn-restart0").onclick = () => startGame(1);
 function refreshMenu() {
   const st = document.getElementById("menu-stats");
-  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 46";
+  st.textContent = (savedLevel > 1 || G.best > 0 ? "Niveau le plus haut: " + savedLevel + (G.best > 0 ? " · Meilleur score: " + G.best : "") + " · " : "") + "version 47";
   document.getElementById("btn-levels").style.display = savedLevel > 1 ? "" : "none";
 }
 document.getElementById("btn-levels").onclick = () => {
@@ -1530,12 +1571,17 @@ function render() {
     if (isSpec(b.tier)) specGlow(c, b.r, G.time);
     idleAnim(c, b.tier, b.r, b.id, b.vx, b.vy, G.time);
     drawBallFast(c, b.tier, b.r, ballState(b), G.time);
-    if (b.fd && b.fd.length) for (let i = 0, fn = feedNeed(); i < fn; i++) {
-      const a = Math.PI * (1.12 + i * (.75 / (fn - 1))), x = Math.cos(a) * b.r * .66, y = Math.sin(a) * b.r * .66, rr = Math.max(3, b.r * .085);
-      c.beginPath(); c.arc(x, y, rr, 0, TAU);
-      if (i < b.fd.length) { c.fillStyle = TIERS[b.fd[i]].col; c.fill(); c.strokeStyle = "rgba(70,25,10,.85)"; c.lineWidth = 1.6; c.stroke(); }
-      else { c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.4; c.stroke(); }
-    }
+    c.restore();
+  }
+  // bulles de recette: ce qu'il manque a chaque pizza
+  if (G.state === "playing") for (const b of G.balls) {
+    if (b.dead || b.mg || !isFeeder(b.tier)) continue;
+    const m = missing(b); if (!m.length) continue;
+    const w = m.length * 17 + 10, x = Math.max(L + w / 2, Math.min(R - w / 2, b.x)), y = b.y - b.r * (b.tier === 9 || b.tier === 23 ? 1.38 : 1.05) - 12;
+    c.save(); c.globalAlpha = .94; c.fillStyle = "#fffdf6"; c.strokeStyle = "#d99c55"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x - 6, y + 9); c.lineTo(x, y + 17); c.lineTo(x + 6, y + 9); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(x - w / 2, y - 11, w, 22, 11); c.fill(); c.stroke();
+    m.forEach((t, i) => c.drawImage(LEG[t].on, x - (m.length - 1) * 8.5 + i * 17 - 10, y - 10, 20, 20));
     c.restore();
   }
   if (G.fly) for (const f of G.fly) {
@@ -1636,11 +1682,12 @@ function drawHUD(c) {
   }
   // legende de la chaine d'evolution
   panel(c, 8, 716, W - 16, 38, 16);
-  for (let i = 0; i <= TOP; i++) {
-    const x = 28 + i * ((W - 56) / 9);
-    c.drawImage(G.discovered.has(i) ? LEG[i].on : LEG[i].off, x - 17, 735 - 17, 34, 34);
-    if (i < 9) { c.fillStyle = "rgba(255,207,154,.6)"; c.font = "700 11px sans-serif"; c.textAlign = "center"; c.fillText("›", x + (W - 56) / 18, 735); }
-  }
+  const LEGEND = [0, 1, 2, 3, 4, 5, 6, 7, 8, 23, 16, 17, 9], step = (W - 50) / (LEGEND.length - 1);
+  LEGEND.forEach((t, i) => {
+    const x = 25 + i * step, k = i === LEGEND.length - 1 ? 34 : 29;
+    c.drawImage(G.discovered.has(t) ? LEG[t].on : LEG[t].off, x - k / 2, 735 - k / 2, k, k);
+    if (i < LEGEND.length - 1) { c.fillStyle = "rgba(255,207,154,.6)"; c.font = "700 10px sans-serif"; c.textAlign = "center"; c.fillText("›", x + step / 2, 735); }
+  });
 }
 
 /* ============================ FONDS PAR NIVEAU ============================ */
@@ -1933,8 +1980,8 @@ function handleFeeds() {
     if (p.dead || f.dead || p.mg || f.mg || G.state !== "playing") continue;
     f.dead = true; p.feed = (p.feed || 0) + 1; (p.fd = p.fd || []).push(f.tier);
     const pts = 12 + f.tier * 6; addScore(pts); floatText(p.x, p.y - p.r - 6, "+" + pts, "#fff", 16);
-    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; p.love = 1.2; tip("feed", "Quand elle est pleine, elle grandit!"); sfx.merge(f.tier, 1);
-    if (p.feed >= feedNeed()) { if (p.tier === 8 || (p.tier === 9 && !(isBoss(G.level) && chType(G.level) === "deliv"))) evolvePizza(p); else deliverPizza(p, false); }
+    burst(f.x, f.y, TIERS[f.tier].col, 8, 150, "star"); p.sc = 1.12; p.happy = .8; p.love = 1.2; tip("feed", "Recette complète: elle grandit!"); sfx.merge(f.tier, 1);
+    if (!missing(p).length) { if (p.tier === 9 || (isBoss(G.level) && chType(G.level) === "deliv")) deliverPizza(p, false); else evolvePizza(p); }
   }
 }
 function evolvePizza(p) {
@@ -2334,9 +2381,10 @@ const PZ_INFO = [
 ];
 PZ_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(PIZZAS_NEW[i]); });
 /* chaine d'evolution: 0..9 puis 16..19 (les pieces speciales gardent leurs numeros 10 a 15) */
-const FINAL = 19, ROYAL = 9;
+const ROYAL = 9;
 const isChain = t => t <= 9 || t >= 16;
-const nextOf = t => t === 9 ? 16 : t === 22 ? 8 : t === 20 || t === 21 ? 22 : t + 1;
+const NEXT = { 8: 23, 23: 16, 16: 17, 17: 9, 18: 9, 19: 9, 22: 8, 20: 22, 21: 22 };
+const nextOf = t => NEXT[t] !== undefined ? NEXT[t] : t + 1;
 const isBoss = l => l % 5 === 0;
 for (let i = 0; i < 16; i++) TIERS[i].r = Math.round(TIERS[i].r * 1.08 * 10) / 10;   // pieces un peu plus grosses (tablettes)
 [13.5, 16.5, 20, 23.5, 27, 30.5, 34, 37.5, 44, 50].forEach((r, i) => { TIERS[i].r = r; });   // +3,5 px a chaque etape: chaque ingredient est visiblement plus gros que le precedent
@@ -2378,6 +2426,10 @@ const SLICE_INFO = [
 const SLICE_DRAW = [(c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, .95, false), (c, r) => cuteSlice(c, r, 1, true)];
 SLICE_INFO.forEach((sp, i) => { TIERS.push(sp); DRAW.push(SLICE_DRAW[i]); });
 NOTES.push(1109, 1245, 1397);
+/* Diavola (23): ajoutee a la fin pour ne jamais renumeroter les pieces */
+TIERS.push({ n: "Diavola", r: 50, pts: 400, col: "#e0402a", d: "La pizza piquante, avec ses petites cornes." }); DRAW.push(diavolaArt); NOTES.push(1397);
+TIERS[8].n = "Margherita"; TIERS[9].n = "Pizza Reine"; TIERS[9].pts = 1200; TIERS[9].col = "#ffd700";
+for (const [i, r] of [[8, 46], [23, 50], [16, 54], [17, 58], [9, 64]]) TIERS[i].r = r;   // elles grandissent peu, pour garder de la place
 const notSpec = t => !(t >= 10 && t <= 15);
 
 
